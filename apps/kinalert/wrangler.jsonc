@@ -1,0 +1,11 @@
+{
+  "$schema": "../../services/api/node_modules/wrangler/config-schema.json",
+  "name": "resq-family-pilot",
+  "account_id": "2b2c333a2f6b1cf7534755735cabe605",
+  "compatibility_date": "2026-10-25",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./build/web",
+    "not_found_handling": "single-page-application"
+  }
+}

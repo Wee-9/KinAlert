@@ -1,0 +1,5 @@
+{
+ "folders":[{"name":"KinAlert PWA","path":"apps/kinalert"},{"name":"KinAlert API","path":"services/api"},{"name":"Contracts","path":"contracts"},{"name":"AI evaluation","path":"evaluation"},{"name":"Docs","path":"docs"}],
+ "settings":{"dart.flutterSdkPath":"D:\\Flutter\\flutter","files.encoding":"utf8","files.exclude":{"**/.git":true,"**/.dart_tool":true,"**/build":true,"**/node_modules":true},"search.exclude":{"**/.dart_tool":true,"**/build":true,"**/node_modules":true}},
+ "extensions":{"recommendations":["Dart-Code.flutter","Dart-Code.dart-code"]}
+}

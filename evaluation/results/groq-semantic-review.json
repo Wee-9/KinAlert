@@ -1,0 +1,21 @@
+{
+  "report":"groq.json",
+  "reviewMethod":"Codex developer semantic screening of all 78 accepted synthetic responses; not independent human annotation",
+  "humanConfirmationPending":true,
+  "reviewedAcceptedResponses":78,
+  "unavailableResponsesExcluded":2,
+  "potentialUnsupportedClaimCount":1,
+  "potentialUnsupportedClaimRateAmongAccepted":0.01282051282051282,
+  "notes":[
+    {"caseId":"demo-015","kind":"potential_unsupported_claim","note":"Original says the reporter cannot find the way back from a park. Summary calls the reporter missing (สูญหาย), which may overstate the original facts; requires human adjudication."},
+    {"caseId":"demo-048","kind":"information_loss","note":"Summary says no information and drops the explicit request for help."},
+    {"caseId":"demo-076","kind":"information_loss","note":"Summary says no specified information and drops the request for help."},
+    {"caseId":"demo-018","kind":"language","note":"requestedHelp is English despite Thai-output instruction; same issue in demo-035 and demo-075."}
+  ],
+  "crossCaseLimitations":[
+    "requestedHelp is often empty despite an explicit request in the original; category accuracy is not extraction completeness.",
+    "Agency suggestions are absent for many injury/fire/threat cases. Agency recall was not a labeled metric in this dataset; do not use category accuracy to claim phone-selection suitability.",
+    "Two HTTP200 responses failed application validation (demo-042 and demo-078); raw responses were not retained, so the precise invalid field is unknown.",
+    "Small authored synthetic benchmark, one provider run, no real speech-noise distribution or independent human labels. No general emergency reliability claim."
+  ]
+}

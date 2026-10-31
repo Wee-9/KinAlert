@@ -1,0 +1,21 @@
+{
+  "name": "resq-family-api",
+  "account_id": "2b2c333a2f6b1cf7534755735cabe605",
+  "main": "src/family/index.ts",
+  "compatibility_date": "2026-10-25",
+  "workers_dev": true,
+  "observability": {
+    "enabled": false
+  },
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
+  "vars": {
+    "ENVIRONMENT": "v1",
+    "FIREBASE_PROJECT_ID": "resq-family-dev",
+    "ALLOWED_ORIGIN": "https://resq-family-pilot.resq-family-2b2c333a.workers.dev",
+    "DISPATCH_ORIGIN": "https://resq-family-api.resq-family-2b2c333a.workers.dev"
+  }
+}

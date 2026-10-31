@@ -1,0 +1,56 @@
+name: KinAlert checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, verified official tag
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6, verified official tag
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+      - name: Install pinned dependencies
+        run: |
+          npm ci --prefix services/api
+          npm ci --prefix apps/kinalert/browser
+      - name: API and browser behavior
+        run: |
+          npm test --prefix services/api
+          npm run check --prefix services/api
+          npm test --prefix apps/kinalert/browser
+      - name: Contracts and offline evaluation
+        run: |
+          node --experimental-strip-types --test scripts/test/*.test.mjs
+          node --experimental-strip-types scripts/check-contracts.mjs
+          node --experimental-strip-types evaluation/evaluate.mjs --provider rules --split test --output "$RUNNER_TEMP/kinalert-rules.json"
+      - name: Install exact Flutter SDK
+        run: |
+          git clone --depth 1 --branch 3.47.1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = '6655482ec06e547f90abf8ae7590466f4415978d'
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Build browser bridge
+        run: npm run build --prefix apps/kinalert/browser
+      - name: Flutter analysis, tests and release
+        working-directory: apps/kinalert
+        run: |
+          flutter config --no-analytics
+          flutter pub get --enforce-lockfile
+          flutter analyze
+          flutter test
+          flutter build web --release --pwa-strategy=none --no-web-resources-cdn

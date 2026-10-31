@@ -1,0 +1,14 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"KinAlert AI analysis",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["category","summary","requestedHelp","suggestedAgencyIds","uncertainty"],
+  "properties":{
+    "category":{"enum":["vehicle_issue","lost","unsafe","injury_report","other","unknown"]},
+    "summary":{"type":"string","minLength":1,"maxLength":500},
+    "requestedHelp":{"type":"string","maxLength":300},
+    "suggestedAgencyIds":{"type":"array","maxItems":3,"items":{"enum":["medical","police","fire"]}},
+    "uncertainty":{"type":"boolean"}
+  }
+}

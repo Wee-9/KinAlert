@@ -1,0 +1,17 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"KinAlert incident creation input; real AI source currently disabled by server",
+  "type":"object",
+  "required":["requestId","reporterRole","originalText","summary","category","requestedHelp","agencyIds","analysisSource","location"],
+  "properties":{
+    "requestId":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$"},
+    "reporterRole":{"enum":["self","witness"]},
+    "originalText":{"type":"string","minLength":1,"maxLength":1500},
+    "summary":{"type":"string","minLength":1,"maxLength":1500},
+    "category":{"enum":["vehicle_issue","lost","unsafe","injury_report","other","unknown"]},
+    "requestedHelp":{"type":"string","maxLength":300},
+    "agencyIds":{"type":"array","maxItems":3,"items":{"enum":["medical","police","fire"]}},
+    "analysisSource":{"enum":["ai","rules","original"]},
+    "location":{"oneOf":[{"type":"null"},{"type":"object","required":["latitude","longitude","accuracyMeters","capturedAt"],"properties":{"latitude":{"type":"number","minimum":-90,"maximum":90},"longitude":{"type":"number","minimum":-180,"maximum":180},"accuracyMeters":{"type":"number","minimum":0},"capturedAt":{"type":"string","format":"date-time"}}}]}
+  }
+}

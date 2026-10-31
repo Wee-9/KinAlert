@@ -1,0 +1,23 @@
+[
+  {
+    "id": "medical",
+    "name": "แพทย์ฉุกเฉิน",
+    "number": "1669",
+    "sourceUrl": "https://www.rnh.go.th/main/index.php/service/emergency-services-in-1669",
+    "verifiedAt": "2026-10-26"
+  },
+  {
+    "id": "police",
+    "name": "เหตุด่วนเหตุร้าย",
+    "number": "191",
+    "sourceUrl": "https://www.191.go.th/",
+    "verifiedAt": "2026-10-26"
+  },
+  {
+    "id": "fire",
+    "name": "ดับเพลิง",
+    "number": "199",
+    "sourceUrl": "https://www.disaster.go.th/upload/download/file_attach/58cb60f5607de.pdf",
+    "verifiedAt": "2026-10-26"
+  }
+]

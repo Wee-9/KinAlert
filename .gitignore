@@ -1,0 +1,49 @@
+# Local safety copies; never include Git metadata snapshots in a commit.
+/.local-backups/
+
+# Local tool output
+/.tools/
+/.superpowers/
+# Obsolete inherited sources and temporary design exports are not part of KinAlert.
+/resq_app/
+/web-static/
+/tools/
+/output/
+/tmp/
+/docs/ui/final/
+# Generated from browser/src by npm run build; CI rebuilds these bundles.
+/apps/kinalert/web/app-browser.js
+/apps/kinalert/web/firebase-messaging-sw.js
+**/node_modules/
+**/.dev.vars
+**/.dev.vars.*
+**/.wrangler/
+*.log
+/resq_app/firepit-log.txt
+**/.firebase/
+**/.dart_tool/
+**/.flutter-plugins-dependencies
+**/.pub-cache/
+**/.pub/
+**/build/
+**/coverage/
+**/.idea/
+**/*.iml
+
+# Machine-specific and signing files
+**/local.properties
+**/key.properties
+*.jks
+*.keystore
+*.pem
+*.p12
+*.pfx
+**/*service-account*.json
+**/secrets/
+.env
+.env.*
+!.env.example
+
+# OS temporary files
+.DS_Store
+Thumbs.db

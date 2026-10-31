@@ -1,0 +1,1 @@
+{"name":"kinalert-evaluation","private":true,"type":"module","scripts":{"evaluate":"node --experimental-strip-types evaluate.mjs"}}

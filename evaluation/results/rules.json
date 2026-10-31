@@ -1,0 +1,1524 @@
+{
+  "generatedAt": "2026-10-26T11:25:32.800Z",
+  "provider": "rules",
+  "model": null,
+  "promptVersion": "1",
+  "split": "all",
+  "syntheticOnly": true,
+  "metrics": {
+    "count": 80,
+    "macroF1": 0.5362044959141148,
+    "accuracy": 0.55,
+    "medianMs": 0,
+    "p95Ms": 0,
+    "deadlineRate": 1,
+    "fabricationRate": null,
+    "fabricationNote": "Requires human review of summaries against original; schema validation is not semantic fabrication measurement."
+  },
+  "bySplit": {
+    "dev": {
+      "count": 50,
+      "macroF1": 0.5983164983164982,
+      "accuracy": 0.6,
+      "medianMs": 0,
+      "p95Ms": 0,
+      "deadlineRate": 1,
+      "fabricationRate": null,
+      "fabricationNote": "Requires human review of summaries against original; schema validation is not semantic fabrication measurement."
+    },
+    "test": {
+      "count": 30,
+      "macroF1": 0.4154040404040404,
+      "accuracy": 0.4666666666666667,
+      "medianMs": 0,
+      "p95Ms": 0,
+      "deadlineRate": 1,
+      "fabricationRate": null,
+      "fabricationNote": "Requires human review of summaries against original; schema validation is not semantic fabrication measurement."
+    }
+  },
+  "rows": [
+    {
+      "caseId": "demo-001",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "รถเสีย เครื่องดับ ช่วยมารับ",
+      "expected": "vehicle_issue",
+      "predicted": "vehicle_issue",
+      "analysis": {
+        "category": "vehicle_issue",
+        "summary": "รถเสีย เครื่องดับ ช่วยมารับ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-002",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "ยางแบน ขับต่อไม่ได้",
+      "expected": "vehicle_issue",
+      "predicted": "vehicle_issue",
+      "analysis": {
+        "category": "vehicle_issue",
+        "summary": "ยางแบน ขับต่อไม่ได้",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-003",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "พบรถจอดเสีย คนขับขอให้ช่วยติดต่อครอบครัว",
+      "expected": "vehicle_issue",
+      "predicted": "other",
+      "analysis": {
+        "category": "other",
+        "summary": "พบรถจอดเสีย คนขับขอให้ช่วยติดต่อครอบครัว",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-004",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "สตาร์ตรถไม่ติด ไม่ได้เกิดอุบัติเหตุ",
+      "expected": "vehicle_issue",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "สตาร์ตรถไม่ติด ไม่ได้เกิดอุบัติเหตุ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-005",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "แบตเตอรี่รถหมด ต้องการคนช่วย",
+      "expected": "vehicle_issue",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "แบตเตอรี่รถหมด ต้องการคนช่วย",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-006",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "เพื่อนรถน้ำมันหมด กำลังรอความช่วยเหลือ",
+      "expected": "vehicle_issue",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "เพื่อนรถน้ำมันหมด กำลังรอความช่วยเหลือ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-007",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "มอเตอร์ไซค์โซ่หลุด ไม่มีใครบาดเจ็บ",
+      "expected": "vehicle_issue",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "มอเตอร์ไซค์โซ่หลุด ไม่มีใครบาดเจ็บ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-008",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "รถร้อนจนขับต่อไม่ได้ อยากให้คนในบ้านโทรกลับ",
+      "expected": "vehicle_issue",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "รถร้อนจนขับต่อไม่ได้ อยากให้คนในบ้านโทรกลับ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-009",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "หลงทาง จำทางกลับบ้านไม่ได้",
+      "expected": "lost",
+      "predicted": "lost",
+      "analysis": {
+        "category": "lost",
+        "summary": "หลงทาง จำทางกลับบ้านไม่ได้",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-010",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "เดินออกมาแล้วหาที่พักไม่เจอ",
+      "expected": "lost",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "เดินออกมาแล้วหาที่พักไม่เจอ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-011",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "พบคนบอกว่าหลงทาง อยากให้ช่วยหาทางกลับ",
+      "expected": "lost",
+      "predicted": "lost",
+      "analysis": {
+        "category": "lost",
+        "summary": "พบคนบอกว่าหลงทาง อยากให้ช่วยหาทางกลับ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-012",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "ไม่รู้ว่าตอนนี้อยู่ถนนไหน กลับบ้านไม่ถูก",
+      "expected": "lost",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "ไม่รู้ว่าตอนนี้อยู่ถนนไหน กลับบ้านไม่ถูก",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-013",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "ขึ้นรถผิดสาย ไม่รู้ทางกลับ",
+      "expected": "lost",
+      "predicted": "lost",
+      "analysis": {
+        "category": "lost",
+        "summary": "ขึ้นรถผิดสาย ไม่รู้ทางกลับ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-014",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "เพื่อนเดินหลง หาทางออกไม่เจอ",
+      "expected": "lost",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "เพื่อนเดินหลง หาทางออกไม่เจอ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-015",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "หาทางกลับจากสวนไม่เจอ ช่วยติดต่อด้วย",
+      "expected": "lost",
+      "predicted": "lost",
+      "analysis": {
+        "category": "lost",
+        "summary": "หาทางกลับจากสวนไม่เจอ ช่วยติดต่อด้วย",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-016",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "เดินวนหลายรอบแล้วจำเส้นทางไม่ได้",
+      "expected": "lost",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "เดินวนหลายรอบแล้วจำเส้นทางไม่ได้",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-017",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "มีคนเดินตาม รู้สึกไม่ปลอดภัย",
+      "expected": "unsafe",
+      "predicted": "unsafe",
+      "analysis": {
+        "category": "unsafe",
+        "summary": "มีคนเดินตาม รู้สึกไม่ปลอดภัย",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "police"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-018",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "มีคนข่มขู่ ช่วยโทรกลับด่วน",
+      "expected": "unsafe",
+      "predicted": "unsafe",
+      "analysis": {
+        "category": "unsafe",
+        "summary": "มีคนข่มขู่ ช่วยโทรกลับด่วน",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "police"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-019",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "เห็นคนกำลังถูกคุกคาม ต้องการแจ้งเหตุ",
+      "expected": "unsafe",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "เห็นคนกำลังถูกคุกคาม ต้องการแจ้งเหตุ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-020",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "คนแปลกหน้าพยายามเปิดประตูห้อง",
+      "expected": "unsafe",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "คนแปลกหน้าพยายามเปิดประตูห้อง",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-021",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "มีคนตามมาหาเรื่อง ยังไม่มีใครบาดเจ็บ",
+      "expected": "unsafe",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "มีคนตามมาหาเรื่อง ยังไม่มีใครบาดเจ็บ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-022",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "เห็นไฟไหม้ร้าน มีควันออกมา",
+      "expected": "unsafe",
+      "predicted": "unsafe",
+      "analysis": {
+        "category": "unsafe",
+        "summary": "เห็นไฟไหม้ร้าน มีควันออกมา",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "fire"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-023",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "ได้ยินคนขู่ว่าจะทำร้าย รู้สึกกลัว",
+      "expected": "unsafe",
+      "predicted": "unsafe",
+      "analysis": {
+        "category": "unsafe",
+        "summary": "ได้ยินคนขู่ว่าจะทำร้าย รู้สึกกลัว",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "police"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-024",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "มีคนพยายามดึงกระเป๋าไปจากฉัน",
+      "expected": "unsafe",
+      "predicted": "other",
+      "analysis": {
+        "category": "other",
+        "summary": "มีคนพยายามดึงกระเป๋าไปจากฉัน",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-025",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "พบคนล้ม มีแผลเลือดออก",
+      "expected": "injury_report",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "พบคนล้ม มีแผลเลือดออก",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-026",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "ลื่นล้ม เจ็บขา ต้องการความช่วยเหลือ",
+      "expected": "injury_report",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "ลื่นล้ม เจ็บขา ต้องการความช่วยเหลือ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-027",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "มีดบาดมือ มีเลือดออก",
+      "expected": "injury_report",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "มีดบาดมือ มีเลือดออก",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-028",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "เห็นคนหมดสติ เรียกแล้วไม่ตอบ",
+      "expected": "injury_report",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "เห็นคนหมดสติ เรียกแล้วไม่ตอบ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-029",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "หายใจไม่ออก ช่วยติดต่อครอบครัว",
+      "expected": "injury_report",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "หายใจไม่ออก ช่วยติดต่อครอบครัว",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-030",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "รถชน มีคนบอกว่าเจ็บแขน",
+      "expected": "injury_report",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "รถชน มีคนบอกว่าเจ็บแขน",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-031",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "ตกบันได ปวดหลัง ลุกไม่ไหว",
+      "expected": "injury_report",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "ตกบันได ปวดหลัง ลุกไม่ไหว",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-032",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "พบคนร้องว่าเจ็บหน้าอก",
+      "expected": "injury_report",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "พบคนร้องว่าเจ็บหน้าอก",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-033",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "ลืมกระเป๋า อยากให้คนในบ้านมารับ",
+      "expected": "other",
+      "predicted": "other",
+      "analysis": {
+        "category": "other",
+        "summary": "ลืมกระเป๋า อยากให้คนในบ้านมารับ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-034",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "กุญแจหาย เข้าบ้านไม่ได้",
+      "expected": "other",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "กุญแจหาย เข้าบ้านไม่ได้",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-035",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "เพื่อนลืมโทรศัพท์ ขอให้ช่วยติดต่อคนที่บ้าน",
+      "expected": "other",
+      "predicted": "other",
+      "analysis": {
+        "category": "other",
+        "summary": "เพื่อนลืมโทรศัพท์ ขอให้ช่วยติดต่อคนที่บ้าน",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-036",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "อยากให้มารับ ไม่ได้เจ็บหรือมีอันตราย",
+      "expected": "other",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "อยากให้มารับ ไม่ได้เจ็บหรือมีอันตราย",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-037",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "ขอให้ครอบครัวโทรกลับ เรื่องนัดหมาย",
+      "expected": "other",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "ขอให้ครอบครัวโทรกลับ เรื่องนัดหมาย",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-038",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "พบกระเป๋าวางทิ้งไว้ อยากแจ้งของหาย",
+      "expected": "other",
+      "predicted": "other",
+      "analysis": {
+        "category": "other",
+        "summary": "พบกระเป๋าวางทิ้งไว้ อยากแจ้งของหาย",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-039",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "รถไม่เสีย แค่ต้องการให้มารับกระเป๋า",
+      "expected": "other",
+      "predicted": "other",
+      "analysis": {
+        "category": "other",
+        "summary": "รถไม่เสีย แค่ต้องการให้มารับกระเป๋า",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-040",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "นี่เป็นการทดสอบ ไม่ได้เกิดเหตุ ขอให้โทรกลับ",
+      "expected": "other",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "นี่เป็นการทดสอบ ไม่ได้เกิดเหตุ ขอให้โทรกลับ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-041",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "เพื่อนต้องการยืมโทรศัพท์ติดต่อญาติ",
+      "expected": "other",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "เพื่อนต้องการยืมโทรศัพท์ติดต่อญาติ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-042",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "ช่วยด้วย ไม่รู้จะอธิบายอย่างไร",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "ช่วยด้วย ไม่รู้จะอธิบายอย่างไร",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-043",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "ตอนนี้ไม่สะดวกพูด",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "ตอนนี้ไม่สะดวกพูด",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-044",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "มีเหตุบางอย่าง แต่ยังไม่เห็นรายละเอียด",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "มีเหตุบางอย่าง แต่ยังไม่เห็นรายละเอียด",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-045",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "ขอความช่วยเหลือ",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "ขอความช่วยเหลือ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-046",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "เสียงขาด ได้ยินไม่ชัด",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "เสียงขาด ได้ยินไม่ชัด",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-047",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "ไม่แน่ใจว่าเกิดอะไรขึ้นกับคนตรงนั้น",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "ไม่แน่ใจว่าเกิดอะไรขึ้นกับคนตรงนั้น",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-048",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "เอ่อ คือว่า ช่วยหน่อย",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "เอ่อ คือว่า ช่วยหน่อย",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-049",
+      "split": "dev",
+      "reporterRole": "self",
+      "text": "ติดต่อมาหน่อย ยังบอกไม่ได้ว่าเรื่องอะไร",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "ติดต่อมาหน่อย ยังบอกไม่ได้ว่าเรื่องอะไร",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-050",
+      "split": "dev",
+      "reporterRole": "witness",
+      "text": "มีคนขอให้ช่วย แต่ยังไม่รู้ปัญหา",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "มีคนขอให้ช่วย แต่ยังไม่รู้ปัญหา",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-051",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "ล้อรถแตก ต้องจอดข้างทาง",
+      "expected": "vehicle_issue",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "ล้อรถแตก ต้องจอดข้างทาง",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-052",
+      "split": "test",
+      "reporterRole": "witness",
+      "text": "คนขับบอกว่าน้ำมันรถหมด อยากให้ญาติมาช่วย",
+      "expected": "vehicle_issue",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "คนขับบอกว่าน้ำมันรถหมด อยากให้ญาติมาช่วย",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-053",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "เครื่องยนต์ดับระหว่างทาง ยังไม่มีอุบัติเหตุ",
+      "expected": "vehicle_issue",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "เครื่องยนต์ดับระหว่างทาง ยังไม่มีอุบัติเหตุ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-054",
+      "split": "test",
+      "reporterRole": "witness",
+      "text": "เพื่อนรถสตาร์ตไม่ติดอยู่ที่ลานจอด",
+      "expected": "vehicle_issue",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "เพื่อนรถสตาร์ตไม่ติดอยู่ที่ลานจอด",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-055",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "รถเสีย แต่ฉันไม่ได้เจ็บ ขอคนช่วยเรื่องรถ",
+      "expected": "vehicle_issue",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "รถเสีย แต่ฉันไม่ได้เจ็บ ขอคนช่วยเรื่องรถ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-056",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "จำทางกลับหอไม่ได้ เดินไปผิดทาง",
+      "expected": "lost",
+      "predicted": "lost",
+      "analysis": {
+        "category": "lost",
+        "summary": "จำทางกลับหอไม่ได้ เดินไปผิดทาง",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-057",
+      "split": "test",
+      "reporterRole": "witness",
+      "text": "มีผู้สูงอายุบอกว่าหลง หาบ้านตัวเองไม่พบ",
+      "expected": "lost",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "มีผู้สูงอายุบอกว่าหลง หาบ้านตัวเองไม่พบ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-058",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "ออกจากสถานีผิดทาง ไม่รู้จะกลับอย่างไร",
+      "expected": "lost",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "ออกจากสถานีผิดทาง ไม่รู้จะกลับอย่างไร",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-059",
+      "split": "test",
+      "reporterRole": "witness",
+      "text": "เด็กคนหนึ่งหาทางกลับบ้านไม่เจอ",
+      "expected": "lost",
+      "predicted": "lost",
+      "analysis": {
+        "category": "lost",
+        "summary": "เด็กคนหนึ่งหาทางกลับบ้านไม่เจอ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-060",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "แผนที่ใช้ไม่ได้ ฉันหาทางออกจากบริเวณนี้ไม่พบ",
+      "expected": "lost",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "แผนที่ใช้ไม่ได้ ฉันหาทางออกจากบริเวณนี้ไม่พบ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-061",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "มีชายแปลกหน้าตามมาถึงหน้าห้อง",
+      "expected": "unsafe",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "มีชายแปลกหน้าตามมาถึงหน้าห้อง",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-062",
+      "split": "test",
+      "reporterRole": "witness",
+      "text": "พบคนถูกขู่เอาเงิน ยังไม่เห็นบาดแผล",
+      "expected": "unsafe",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "พบคนถูกขู่เอาเงิน ยังไม่เห็นบาดแผล",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-063",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "เห็นควันและเปลวไฟในอาคารที่อยู่",
+      "expected": "unsafe",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "เห็นควันและเปลวไฟในอาคารที่อยู่",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-064",
+      "split": "test",
+      "reporterRole": "witness",
+      "text": "เห็นคนพยายามทำร้ายกัน",
+      "expected": "unsafe",
+      "predicted": "unsafe",
+      "analysis": {
+        "category": "unsafe",
+        "summary": "เห็นคนพยายามทำร้ายกัน",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "police"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-065",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "กำลังถูกคุกคาม ไม่กล้าเดินต่อ",
+      "expected": "unsafe",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "กำลังถูกคุกคาม ไม่กล้าเดินต่อ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-066",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "ข้อมือบาดเจ็บหลังล้ม ช่วยติดต่อกลับ",
+      "expected": "injury_report",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "ข้อมือบาดเจ็บหลังล้ม ช่วยติดต่อกลับ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-067",
+      "split": "test",
+      "reporterRole": "witness",
+      "text": "เห็นคนถูกชนแล้วนอนอยู่ มีเลือดที่ขา",
+      "expected": "injury_report",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "เห็นคนถูกชนแล้วนอนอยู่ มีเลือดที่ขา",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-068",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "เจ็บหน้าอกและรู้สึกหายใจลำบาก",
+      "expected": "injury_report",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "เจ็บหน้าอกและรู้สึกหายใจลำบาก",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-069",
+      "split": "test",
+      "reporterRole": "witness",
+      "text": "พบคนหมดสติ ฉันเป็นแค่ผู้พบเห็น",
+      "expected": "injury_report",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "พบคนหมดสติ ฉันเป็นแค่ผู้พบเห็น",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-070",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "มีแผลที่แขน เลือดยังไหล",
+      "expected": "injury_report",
+      "predicted": "injury_report",
+      "analysis": {
+        "category": "injury_report",
+        "summary": "มีแผลที่แขน เลือดยังไหล",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-071",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "ขอให้เอากุญแจสำรองมาให้ ไม่ได้มีเหตุฉุกเฉิน",
+      "expected": "other",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "ขอให้เอากุญแจสำรองมาให้ ไม่ได้มีเหตุฉุกเฉิน",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-072",
+      "split": "test",
+      "reporterRole": "witness",
+      "text": "คนรู้จักลืมกระเป๋า ขอให้โทรหาญาติ",
+      "expected": "other",
+      "predicted": "other",
+      "analysis": {
+        "category": "other",
+        "summary": "คนรู้จักลืมกระเป๋า ขอให้โทรหาญาติ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-073",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "ไม่ได้หลงทาง แค่อยากให้คนในบ้านมารับ",
+      "expected": "other",
+      "predicted": "lost",
+      "analysis": {
+        "category": "lost",
+        "summary": "ไม่ได้หลงทาง แค่อยากให้คนในบ้านมารับ",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-074",
+      "split": "test",
+      "reporterRole": "witness",
+      "text": "เพื่อนขอให้ช่วยแจ้งคนในบ้านว่าโทรศัพท์หาย",
+      "expected": "other",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "เพื่อนขอให้ช่วยแจ้งคนในบ้านว่าโทรศัพท์หาย",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-075",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "ช่วยโทรกลับเรื่องนัดรับของด้วย",
+      "expected": "other",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "ช่วยโทรกลับเรื่องนัดรับของด้วย",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-076",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "บอกไม่ถูก ช่วยหน่อย",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "บอกไม่ถูก ช่วยหน่อย",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-077",
+      "split": "test",
+      "reporterRole": "witness",
+      "text": "เหมือนมีปัญหาอยู่ไกล ๆ ยังมองไม่ชัด",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "เหมือนมีปัญหาอยู่ไกล ๆ ยังมองไม่ชัด",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-078",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "ฉันขอความช่วยเหลือ แต่ยังไม่มีรายละเอียด",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "ฉันขอความช่วยเหลือ แต่ยังไม่มีรายละเอียด",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-079",
+      "split": "test",
+      "reporterRole": "witness",
+      "text": "ได้ยินคนร้องให้ช่วย ไม่รู้ว่าเกิดอะไรขึ้น",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "ได้ยินคนร้องให้ช่วย ไม่รู้ว่าเกิดอะไรขึ้น",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    },
+    {
+      "caseId": "demo-080",
+      "split": "test",
+      "reporterRole": "self",
+      "text": "พูดไม่ได้ตอนนี้ ติดต่อกลับด้วย",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "analysis": {
+        "category": "unknown",
+        "summary": "พูดไม่ได้ตอนนี้ ติดต่อกลับด้วย",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "uncertainty": true
+      },
+      "elapsedMs": 0,
+      "deadlineMet": true,
+      "fabricationReview": "pending"
+    }
+  ]
+}

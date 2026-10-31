@@ -1,0 +1,51 @@
+Use case: ui-mockup. Create a HIGH FIDELITY THAI UI DESIGN CONCEPT BOARD for ResQ Family V1, a family emergency PWA. This is an expanded detailed revision to an earlier mockup.
+INPUT IMAGES: Image 1 funtion.png is the ORIGINAL brand/function reference. Image 2 is our earlier mockup, a STYLE reference only; its live family tracking map and "ทุกคนปลอดภัย" were not in the approved product plan and MUST NOT appear in this revision.
+OUTPUT: One large almost-square board, around 2560x2560, clean white background, SIX large full front-facing smartphone UI screens in a 3 COLUMN by 2 ROW GRID. Never put six tiny phones in one horizontal row. Large readable Thai typography, accurate spelling, generous spacing, consistent mobile proportions and navigation, professional Figma presentation. No angled devices, no desk, no photography of devices. Thin dark rounded frames with simple status bars. Keep device contents completely within frames. Red brand #EF1525, black primary text, white cards, soft gray dividers, very light blush highlights; green only for confirmed actions or permission granted, amber for pending states. Simple clear line icons and initials avatars.
+TOP: ResQ Family wordmark with small red heartbeat/location pin. A clear Thai section headline and small "UI CONCEPT • V2" badge. Each phone has its screen number and short heading above. Keep explanatory text outside phones short.
+BOTTOM NAV on regular top level screens has ONLY FOUR items: "แจ้งเหตุ", "ครอบครัว", "ประวัติ", "ตั้งค่า". Family tab active in family screens with blush pill. Detail and in-progress screens can use back header instead of navigation. No separate AI/chat/map tab.
+PRODUCT RULES: family is the hero through pre-arranged recipients, automatic incident notification, and genuine acknowledgements. Never show family live location pins, online dots, arrival at school, everyone safe, rescue vehicles dispatched, agency accepted, or continuous/background location tracking. All data fictional example. Use GPS as incident-time reporter snapshot only, with recorded time and accuracy when present. Provider accepting a push request does NOT mean a recipient opened or acknowledged it. No automatic call; user taps to open dialling. No SMS.
+Use exact short Thai copy provided and coherent UI hierarchy. No lorem ipsum, technical source paths, JSON, developer debug text, or raw API names on the product UI. Mark small overall footer "ข้อมูลตัวอย่างสำหรับออกแบบ".
+THIS IS BOARD 2 OF 2. Match companion board's clean white/red style and the same 3-column by 2-row phone grid.
+Main headline exactly: "ครอบครัวรับรู้ และตอบกลับได้".
+Small subtitle: "เปิดเหตุ ดูพิกัด รับทราบ และติดตามสถานะจริง".
+SCREEN 07 top-left heading "07 • แจ้งเตือนและกล่องเหตุ".
+Header "กล่องเหตุของครอบครัว".
+At top within phone a native-style notification card with red icon, source "ResQ Family" and exact neutral text "มีการแจ้งเหตุใหม่ในครอบครัว". The notification itself MUST NOT contain person name, transcript, medical data or location. Below a visually separated in-app inbox card representing the view AFTER signing in, with "เหตุใหม่จากคุณแม่", "วันนี้ 14:32", "กำลังดำเนินอยู่" pill and a red text action "เปิดรายละเอียด". A second subtle older event card "เหตุที่จบแล้ว". Four tab nav with "ประวัติ" active.
+SCREEN 08 top-center heading "08 • รับเหตุขอความช่วยเหลือ". This is the FAMILY HERO module with soft blush surround and thin red border, small badge "ฝั่งครอบครัว".
+Header "คุณแม่ขอความช่วยเหลือ". Role pill "ขอความช่วยเหลือให้ตนเอง", time "แจ้งเมื่อ 14:32". Transcript card label "ข้อความเดิม", content "รถเสียอยู่ข้างทาง ต้องการความช่วยเหลือ". Small provenance chip "ใช้ข้อความเดิม".
+A simple static reporter location thumbnail map with ONE red pin only (not multiple member tracking), label "พิกัดผู้แจ้ง ณ เวลาแจ้ง", metadata "14:32 • คลาดเคลื่อน 25 ม.". Outlined button "เปิดแผนที่". Most prominent red action "รับทราบและกำลังติดต่อกลับ". No phone button to contact family because profile phone field not guaranteed. No "everyone safe" status.
+SCREEN 09 top-right heading "09 • รับเหตุที่พบเห็น".
+Header "คุณพ่อแจ้งเหตุที่พบเห็น". Role badge "ผู้พบเห็นเหตุ". A clear pale amber information card "การแจ้งนี้ไม่ยืนยันว่าผู้แจ้งบาดเจ็บ". Transcript "พบคนล้มอยู่ริมทาง". Map with ONE reporter pin, label "พิกัดของผู้แจ้ง", metadata "14:35 • คลาดเคลื่อน 30 ม.". Red outlined "เปิดแผนที่". Solid red "รับทราบและกำลังติดต่อกลับ". No auto diagnosis and no emergency health profile presented as the victim's.
+SCREEN 10 bottom-left heading "10 • ติดตามการตอบกลับ".
+Header "การตอบกลับจากครอบครัว". This is SENDER view.
+Show a legible small chronological status timeline with timestamps:
+green check "บันทึกเหตุแล้ว" "14:32"
+green check "ส่งคำขอแจ้งเตือนแล้ว" "14:32"
+green check "คุณพ่อเปิดดูเหตุ" "14:33"
+green check "คุณพ่อกดรับทราบ" "14:33".
+Below an individual family row "คุณพ่อ" status "รับทราบแล้ว" and time "14:33", another row "น้องสาว" amber "ยังไม่กดรับทราบ".
+A small pale gray explanatory note "ส่งคำขอแล้ว ยังไม่ยืนยันว่าเครื่องแสดงแจ้งเตือน". Button "เปิดหน้าการโทร", secondary "จบเหตุ". Do NOT claim rescue agency accepted.
+SCREEN 11 bottom-center heading "11 • ประวัติและจบเหตุ".
+Header "ประวัติครอบครัว". Segmented tabs "ทั้งหมด" / "กำลังดำเนินอยู่" / "จบแล้ว".
+Three concise history cards: "รถเสียข้างทาง" status "จบแล้ว" with "วันนี้ 14:40"; "พบเห็นเหตุริมทาง" status "ยกเลิกแล้ว" with "เมื่อวาน"; "ขอความช่วยเหลือ" status "จบแล้ว".
+At bottom an expanded selected-event card with "ผู้แจ้ง: คุณ", "สถานะล่าสุด: จบแล้ว", and info "เปิดแจ้งเตือนเก่า จะเห็นสถานะล่าสุด". Nav history active.
+SCREEN 12 bottom-right heading "12 • เตรียมความพร้อม".
+Header "ตั้งค่าและอุปกรณ์".
+A large simple readiness checklist card, not an overall "everyone safe" state:
+check "เปิดจาก Home Screen"
+check "ไมโครโฟนอนุญาตแล้ว"
+check "ตำแหน่งอนุญาตแล้ว"
+amber bell "Push ยังไม่ได้ลงทะเบียน"
+check "มีผู้รับ 3 คน"
+check "เชื่อมต่อเครือข่าย".
+Primary red action "เปิดรับแจ้งเตือน".
+Secondary outlined "ทดสอบไมค์และ GPS".
+Separate quiet row "ห้องทดลอง AI" and note "ใช้เฉพาะข้อมูลสมมติ". Nav settings active. No technical brand provider or server implementation details in product flow.
+BOTTOM of whole board: a horizontal strip with FOUR succinct fallback cards, small amber/red line icons:
+"ไมค์ใช้ไม่ได้" / "พิมพ์แทนได้"
+"ไม่มีพิกัด" / "บอกตามข้อมูลจริง"
+"ออฟไลน์" / "ลองส่งคำขอเดิม"
+"สลับแอประหว่างนับ" / "กลับมากดเริ่มนับต่อ".
+Footer "ข้อมูลตัวอย่างสำหรับออกแบบ • แผ่น 2/2".
+Everything should be composed with readable real Thai text, consistent fonts, coherent mobile UI spacing. Family receiver detail is most visually emphasized.
+Input Image 3 is the newly created companion BOARD 1. Match its EXACT visual system: square board proportions, large 3x2 phone grid, red numbered screen headings, ResQ Family logotype, typography, thin dark phone frames, warm blush family highlights, initials avatars and crisp Thai UI. This is the companion BOARD 2, not a remake of Board 1.
