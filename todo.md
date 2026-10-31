@@ -10,10 +10,12 @@ Flow: ตรวจบัญชี/ปลายทาง → คัดไฟล�
 
 - [x] ตรวจบัญชีGit Credential ManagerตรงWee-9;สร้างPrivate repositoryสำเร็จและตรวจowner/visibilityแล้ว
 - [x] จัดignore/allowlist ตรวจ127ไฟล์ประมาณ12.3MB ไม่พบserversecrets/embeddedGit/symlink/ไฟล์เกิน10MiB;ไม่รวมโฟลเดอร์เก่าและgeneratedbundles ตั้งgitattributesให้PDF/ภาพเป็นbinaryเพื่อไม่เปลี่ยนbytesเมื่อclone
-- [ ] ตรวจsecrets/embeddedGit/ขนาดไฟล์ แล้วสร้างinitialcommit
-- [ ] pushไปPrivate repositoryใหม่โดยไม่ทับงานอื่น
-- [ ] ตรวจremote/visibility/CIและอัปเดตคู่มือส่งมอบ
+- [x] ตรวจsecrets/embeddedGit/ขนาดไฟล์ แล้วสร้างinitialcommit cf34846 จำนวน127ไฟล์;PDFที่commitมีSHA256ตรงไฟล์อ้างอิง
+- [x] pushไปPrivate repository Wee-9/KinAlert สาขาmain;remoteSHAตรงlocal cf34846fc2dc0ae1384078f72bdd7586c438298d ไม่มีforcepush
+- [x] ตรวจremote/Private/ownerตรง;GitHub Actions run41250640058 completed/success บนUbuntuผ่านติดตั้ง+tests+analyze+releasebuild;คู่มือgithub-handoff.mdครบ
 ผลตรวจในเครื่องสำหรับงานนำขึ้นGitHub: enter-devใช้ชุดpinnedและระบุpathเองผ่าน;ปฏิเสธsystemNode22ตามข้อกำหนด24.22.1อย่างถูกต้อง;contract4tests+consistencyผ่าน;git diff --cached --checkไม่มีปัญหาหลังตั้งbinaryattributesและเก็บEOFของgoogle.tsให้เรียบร้อย ไม่เปลี่ยนruntimeของแอป/API
+GitHub Actions run41250640058จากinitialcommit cf34846ผ่านแล้ว ตัวเชื่อมต่อGitHubAppยังมองPrivate repoใหม่ไม่เห็น(404);ใช้GitCredentialManagerของWee-9สำหรับcreate/push/ตรวจREST ไม่ขยายสิทธิ์Appหรือเปิดเผยtoken
+การส่งมอบท้ายงานเปลี่ยนเฉพาะเอกสาร ใช้[skip ci]ไม่เรียกbuildเดิมซ้ำ โค้ดและworkflowยังเป็นชุดที่CIผ่าน;ไม่มีการdeployแอปใหม่ เปลี่ยนcloudcredentials หรือสร้างbackupในงานนำขึ้นGitHub
 
 ## งานต่อ 1 พฤศจิกายน 2026 — KinAlert ความพร้อมและส่งมอบ
 

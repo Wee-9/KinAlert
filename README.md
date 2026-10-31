@@ -2,7 +2,7 @@
 
 แอปแจ้งเหตุถึงครอบครัวด้วยเสียง พิกัด และการตอบรับ รองรับ iPhone/iPad ผ่าน PWA
 
-โค้ดโครงการ: [Wee-9/KinAlert](https://github.com/Wee-9/KinAlert) — Private repository
+โค้ดโครงการ: [Wee-9/KinAlert](https://github.com/Wee-9/KinAlert) — Private repository · [วิธี clone และดูแล GitHub](docs/github-handoff.md)
 
 [เปิด KinAlert](https://resq-family-pilot.resq-family-2b2c333a.workers.dev/) · [คู่มือใช้งาน](docs/kinalert-guide.md) · [วิธีพัฒนา](docs/development.md) · [ผลรุ่น1.2ล่าสุด](docs/kinalert-1.2-validation.md) · [งานที่ติดตาม](todo.md)
 

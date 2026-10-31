@@ -41,6 +41,8 @@ cd apps/kinalert
 
 ผู้ใช้ยืนยันสร้าง [Wee-9/KinAlert](https://github.com/Wee-9/KinAlert) แบบ Private เมื่อ1พฤศจิกายน2026 ก่อน push ตรวจรายการไฟล์แบบระบุชัดเจน ไม่ใช้ git add . โฟลเดอร์เก่าที่ลบไม่ได้และ generated bundles ถูก ignore; .tools/secrets/cache/build ไม่ขึ้น Git ผล CI ต้องดู run จริงในแท็บ Actions ไม่ถือว่าผ่านจากไฟล์ workflow เพียงอย่างเดียว
 
+วิธีcloneและหลักฐานcommit/CI ดู [คู่มือGitHub](github-handoff.md)
+
 เครื่องใหม่ติดตั้ง Git/Node/Flutter เวอร์ชันข้างต้น → clone ด้วยบัญชีที่มีสิทธิ์ repository Private → npm ci ใน services/api และ apps/kinalert/browser → flutter pub get --enforce-lockfile ใน apps/kinalert → รันคำสั่งตาม workflow ไม่ต้องมี secrets สำหรับชุดตรวจปกติ ส่วนการใช้งานจริงต้องอาศัย Firebase/Worker ที่เจ้าของดูแล ดูพารามิเตอร์เครื่องมือของ Windows ใน development.md
 
 ## งานรับรองที่แยกจากการ build

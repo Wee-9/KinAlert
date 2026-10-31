@@ -2,6 +2,8 @@
 
 วันที่ 1 พฤศจิกายน 2026
 
+เอกสารนี้บันทึกรอบพัฒนา1.2ก่อนนำขึ้นGitHub ต่อมาผู้ใช้อนุมัติสร้างPrivate repository Wee-9/KinAlert แล้ว ดูผลนำขึ้นและActionsล่าสุดใน [คู่มือGitHub](github-handoff.md) ข้อความรอrepository/CIด้านล่างเป็นสถานะ ณ รอบตรวจเดิม
+
 [เปิดแอป](https://resq-family-pilot.resq-family-2b2c333a.workers.dev/) · [คู่มือใช้งาน](kinalert-guide.md) · [ตรวจรับบนอุปกรณ์](v1-acceptance.md) · [ส่งมอบ/เผยแพร่](deploy-family.md)
 
 ## สิ่งที่ดีขึ้น
