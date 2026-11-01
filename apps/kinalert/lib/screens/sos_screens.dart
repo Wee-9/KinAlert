@@ -486,8 +486,10 @@ extension _SosScreens on _KinAlertPageState {
               ],
             ),
           ]),
-          const KinNotice(
-            'ใช้ข้อความเดิมและกฎสำรอง',
+          KinNotice(
+            sos['aiConsentVersion'] != null
+                ? 'ครบเวลาแล้วส่งข้อความเดิมและพิกัดให้ครอบครัว พร้อมเริ่มวิเคราะห์และสรุป AI โดยไม่ต้องรอผล'
+                : 'ส่งข้อความเดิมและพิกัดให้ครอบครัว เหตุนี้ไม่ได้เปิดสรุป AI',
             icon: Icons.description_outlined,
           ),
           button('ส่งทันที', 'sendNow', icon: Icons.send_outlined),
@@ -515,6 +517,7 @@ extension _SosScreens on _KinAlertPageState {
           ),
           button('ลองส่งคำขอเดิม', 'retry', icon: Icons.refresh),
         ],
+        if (['submitting', 'retry'].contains(phase)) agencyPhoneButtons(),
         if (['listening', 'counting', 'paused'].contains(phase))
           button('ยกเลิกการส่ง', 'cancel', outlined: true, icon: Icons.close),
         gap(4),
@@ -554,6 +557,12 @@ extension _SosScreens on _KinAlertPageState {
           color: KinColors.amber,
           background: const Color(0xfffff4df),
         ),
+        agencyPhoneButtons(),
+        aiSummaryCard(
+          s['sentAi'] as Map?,
+          witness: sos['reporterRole'] == 'witness',
+        ),
+        aiOriginalCard(sos['text']?.toString() ?? ''),
         card([
           const Icon(Icons.groups_outlined, size: 42),
           gap(),
@@ -597,21 +606,6 @@ extension _SosScreens on _KinAlertPageState {
   }
 
   Widget callsScreen() {
-    final entries = List<dynamic>.from(
-      s['catalog'] as List? ??
-          const [
-            {'id': 'medical', 'name': 'แพทย์ฉุกเฉิน', 'number': '1669'},
-            {'id': 'police', 'name': 'เหตุด่วนเหตุร้าย', 'number': '191'},
-            {'id': 'fire', 'name': 'ดับเพลิง', 'number': '199'},
-          ],
-    );
-    final suggestions =
-        (sos['analysis'] as Map?)?['suggestedAgencyIds'] as List? ?? [];
-    entries.sort(
-      (a, b) =>
-          (suggestions.contains(b['id']) ? 1 : 0) -
-          (suggestions.contains(a['id']) ? 1 : 0),
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -619,60 +613,25 @@ extension _SosScreens on _KinAlertPageState {
           'โทรขอความช่วยเหลือ',
           'เลือกหน่วยงาน แล้วตรวจและยืนยันการโทรบนอุปกรณ์',
         ),
-        for (final a in entries)
-          KinCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.support_agent,
-                      color: KinColors.red,
-                      size: 30,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        a['name'].toString(),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 18,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      a['number'].toString(),
-                      style: const TextStyle(
-                        fontSize: 25,
-                        fontWeight: FontWeight.w800,
-                        color: KinColors.red,
-                      ),
-                    ),
-                  ],
-                ),
-                if (suggestions.contains(a['id'])) ...[
-                  gap(),
-                  const Text(
-                    'แนะนำจากข้อความและกฎสำรอง',
-                    style: TextStyle(color: KinColors.muted, fontSize: 13),
-                  ),
-                ],
-                gap(14),
-                FilledButton.icon(
-                  onPressed: () => act('call', {'id': a['id'].toString()}),
-                  icon: const Icon(Icons.call),
-                  label: Text('โทร ${a['number']}'),
-                ),
-              ],
-            ),
-          ),
+        agencyPhoneButtons(),
+        aiSummaryCard(
+          currentAi,
+          witness:
+              (s['detail'] is Map
+                  ? s['detail']['reporterRole']
+                  : sos['reporterRole']) ==
+              'witness',
+        ),
+        aiOriginalCard(
+          (s['detail'] is Map ? s['detail']['originalText'] : sos['text'])
+                  ?.toString() ??
+              '',
+        ),
         const KinNotice(
           'การโทรไม่รอ AI หรือเซิร์ฟเวอร์ หากออกไปโทรก่อนบันทึกเหตุ ขั้นตอนที่ยังไม่ส่งจะพักไว้',
         ),
         const Text(
           'ระหว่างทดสอบ ห้ามโทรเบอร์ฉุกเฉินจริง',
-          textAlign: TextAlign.center,
           style: TextStyle(color: KinColors.muted, fontSize: 13),
         ),
       ],

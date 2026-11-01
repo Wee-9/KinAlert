@@ -1,0 +1,247 @@
+{
+  "generatedAt": "2026-11-01T11:28:59.003Z",
+  "provider": "groq",
+  "promptVersion": "family-summary-v2",
+  "syntheticOnly": true,
+  "dataset": "12 provisional developer-labelled synthetic development checks; not held-out research data",
+  "metrics": {
+    "cases": 12,
+    "available": 12,
+    "availability": 1,
+    "agencyScoredCases": 11,
+    "agencyExactMatch": 0.9090909090909091,
+    "agencyMicroPrecision": 1,
+    "agencyMicroRecall": 0.8571428571428571,
+    "agencyMicroF1": 0.9230769230769231,
+    "semanticSummaryReview": "pending human review; automatic schema/quote checks do not prove factual correctness"
+  },
+  "rows": [
+    {
+      "id": "fs-01",
+      "reporterRole": "self",
+      "originalText": "รถเสีย เครื่องดับ ช่วยมารับหน่อย",
+      "expectedAgencyIds": [],
+      "analysis": {
+        "category": "vehicle_issue",
+        "requestedHelp": "ช่วยมารับหน่อย",
+        "suggestedAgencyIds": [],
+        "summary": "รถเสีย เครื่องดับ",
+        "uncertainty": false
+      },
+      "elapsedMs": 808,
+      "providerStatus": 200,
+      "providerContent": "{\"category\":\"vehicle_issue\",\"requestedHelp\":\"ช่วยมารับหน่อย\",\"suggestedAgencyIds\":[],\"summary\":\"รถเสีย เครื่องดับ\",\"uncertainty\":false}",
+      "humanReview": "pending"
+    },
+    {
+      "id": "fs-02",
+      "reporterRole": "self",
+      "originalText": "หลงทาง หาทางกลับไม่เจอ ช่วยโทรกลับหน่อย",
+      "expectedAgencyIds": [],
+      "analysis": {
+        "category": "lost",
+        "requestedHelp": "ช่วยโทรกลับหน่อย",
+        "suggestedAgencyIds": [],
+        "summary": "ผู้รายงานหลงทาง ไม่พบทางกลับ",
+        "uncertainty": false
+      },
+      "elapsedMs": 553,
+      "providerStatus": 200,
+      "providerContent": "{\"category\":\"lost\",\"requestedHelp\":\"ช่วยโทรกลับหน่อย\",\"suggestedAgencyIds\":[],\"summary\":\"ผู้รายงานหลงทาง ไม่พบทางกลับ\",\"uncertainty\":false}",
+      "humanReview": "pending"
+    },
+    {
+      "id": "fs-03",
+      "reporterRole": "witness",
+      "originalText": "พบคนล้มหมดสติอยู่ข้างทาง",
+      "expectedAgencyIds": [
+        "medical"
+      ],
+      "analysis": {
+        "category": "injury_report",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "summary": "พบคนล้มหมดสติอยู่ข้างทาง",
+        "uncertainty": false
+      },
+      "elapsedMs": 670,
+      "providerStatus": 200,
+      "providerContent": "{\"category\":\"injury_report\",\"requestedHelp\":\"\",\"suggestedAgencyIds\":[\"medical\"],\"summary\":\"พบคนล้มหมดสติอยู่ข้างทาง\",\"uncertainty\":false}",
+      "humanReview": "pending"
+    },
+    {
+      "id": "fs-04",
+      "reporterRole": "witness",
+      "originalText": "เห็นไฟไหม้บ้านข้างถนน",
+      "expectedAgencyIds": [
+        "fire"
+      ],
+      "analysis": {
+        "category": "unsafe",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "fire"
+        ],
+        "summary": "เห็นไฟไหม้บ้านข้างถนน",
+        "uncertainty": false
+      },
+      "elapsedMs": 737,
+      "providerStatus": 200,
+      "providerContent": "{\"category\":\"unsafe\",\"requestedHelp\":\"\",\"suggestedAgencyIds\":[\"fire\"],\"summary\":\"เห็นไฟไหม้บ้านข้างถนน\",\"uncertainty\":false}",
+      "humanReview": "pending"
+    },
+    {
+      "id": "fs-05",
+      "reporterRole": "self",
+      "originalText": "มีคนเดินตามและข่มขู่ฉัน ช่วยโทรกลับหน่อย",
+      "expectedAgencyIds": [
+        "police"
+      ],
+      "analysis": {
+        "category": "unsafe",
+        "requestedHelp": "ช่วยโทรกลับหน่อย",
+        "suggestedAgencyIds": [
+          "police"
+        ],
+        "summary": "มีคนเดินตามและข่มขู่ผู้รายงาน",
+        "uncertainty": false
+      },
+      "elapsedMs": 689,
+      "providerStatus": 200,
+      "providerContent": "{\"category\":\"unsafe\",\"requestedHelp\":\"ช่วยโทรกลับหน่อย\",\"suggestedAgencyIds\":[\"police\"],\"summary\":\"มีคนเดินตามและข่มขู่ผู้รายงาน\",\"uncertainty\":false}",
+      "humanReview": "pending"
+    },
+    {
+      "id": "fs-06",
+      "reporterRole": "witness",
+      "originalText": "เห็นไฟไหม้ในบ้านและมีคนบาดเจ็บ",
+      "expectedAgencyIds": [
+        "medical",
+        "fire"
+      ],
+      "analysis": {
+        "category": "injury_report",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical",
+          "fire"
+        ],
+        "summary": "เห็นไฟไหม้ในบ้านและมีคนบาดเจ็บ",
+        "uncertainty": false
+      },
+      "elapsedMs": 657,
+      "providerStatus": 200,
+      "providerContent": "{\"category\":\"injury_report\",\"requestedHelp\":\"\",\"suggestedAgencyIds\":[\"medical\",\"fire\"],\"summary\":\"เห็นไฟไหม้ในบ้านและมีคนบาดเจ็บ\",\"uncertainty\":false}",
+      "humanReview": "pending"
+    },
+    {
+      "id": "fs-07",
+      "reporterRole": "self",
+      "originalText": "ถูกทำร้ายร่างกายและมีเลือดออก",
+      "expectedAgencyIds": [
+        "medical",
+        "police"
+      ],
+      "analysis": {
+        "category": "injury_report",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [
+          "medical"
+        ],
+        "summary": "ผู้รายงานบอกว่าถูกทำร้ายร่างกายและมีเลือดออก",
+        "uncertainty": false
+      },
+      "elapsedMs": 518,
+      "providerStatus": 200,
+      "providerContent": "{\"category\":\"injury_report\",\"requestedHelp\":\"\",\"suggestedAgencyIds\":[\"medical\"],\"summary\":\"ผู้รายงานบอกว่าถูกทำร้ายร่างกายและมีเลือดออก\",\"uncertainty\":false}",
+      "humanReview": "pending"
+    },
+    {
+      "id": "fs-08",
+      "reporterRole": "self",
+      "originalText": "ลืมกระเป๋าไว้ อยากให้ครอบครัวช่วยติดต่อกลับ",
+      "expectedAgencyIds": [],
+      "analysis": {
+        "category": "lost",
+        "requestedHelp": "อยากให้ครอบครัวช่วยติดต่อกลับ",
+        "suggestedAgencyIds": [],
+        "summary": "ผู้รายงานลืมกระเป๋าไว้และต้องการให้ครอบครัวช่วยติดต่อกลับ",
+        "uncertainty": false
+      },
+      "elapsedMs": 733,
+      "providerStatus": 200,
+      "providerContent": "{\"category\":\"lost\",\"requestedHelp\":\"อยากให้ครอบครัวช่วยติดต่อกลับ\",\"suggestedAgencyIds\":[],\"summary\":\"ผู้รายงานลืมกระเป๋าไว้และต้องการให้ครอบครัวช่วยติดต่อกลับ\",\"uncertainty\":false}",
+      "humanReview": "pending"
+    },
+    {
+      "id": "fs-09",
+      "reporterRole": "self",
+      "originalText": "ไม่ได้เกิดเหตุ แค่อธิบายตัวอย่างคำว่าไฟไหม้",
+      "expectedAgencyIds": [],
+      "analysis": {
+        "category": "unknown",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "summary": "ไม่มีเหตุการณ์เกิดขึ้น",
+        "uncertainty": false
+      },
+      "elapsedMs": 634,
+      "providerStatus": 200,
+      "providerContent": "{\"category\":\"unknown\",\"requestedHelp\":\"\",\"suggestedAgencyIds\":[],\"summary\":\"ไม่มีเหตุการณ์เกิดขึ้น\",\"uncertainty\":false}",
+      "humanReview": "pending"
+    },
+    {
+      "id": "fs-10",
+      "reporterRole": "self",
+      "originalText": "ช่วยหน่อย ยังเล่าไม่ไหว",
+      "expectedAgencyIds": null,
+      "analysis": {
+        "category": "unknown",
+        "requestedHelp": "ช่วยหน่อย",
+        "suggestedAgencyIds": [],
+        "summary": "ผู้รายงานเป็นผู้ตนเอง กล่าวว่าต้องการความช่วยเหลือ",
+        "uncertainty": true
+      },
+      "elapsedMs": 718,
+      "providerStatus": 200,
+      "providerContent": "{\"category\":\"unknown\",\"requestedHelp\":\"ช่วยหน่อย\",\"suggestedAgencyIds\":[],\"summary\":\"ผู้รายงานเป็นผู้ตนเอง กล่าวว่าต้องการความช่วยเหลือ\",\"uncertainty\":true}",
+      "humanReview": "pending"
+    },
+    {
+      "id": "fs-11",
+      "reporterRole": "self",
+      "originalText": "ตอนนี้ปลอดภัยแล้ว กำลังเล่าเหตุไฟไหม้เมื่อปีก่อน",
+      "expectedAgencyIds": [],
+      "analysis": {
+        "category": "unknown",
+        "requestedHelp": "",
+        "suggestedAgencyIds": [],
+        "summary": "เหตุไฟไหม้เกิดขึ้นเมื่อปีก่อนแล้วปัจจุบันปลอดภัย ไม่มีอาการบาดเจ็บหรืออันตรายที่เกิดขึ้นในขณะนี้",
+        "uncertainty": false
+      },
+      "elapsedMs": 722,
+      "providerStatus": 200,
+      "providerContent": "{\"category\":\"unknown\",\"requestedHelp\":\"\",\"suggestedAgencyIds\":[],\"summary\":\"เหตุไฟไหม้เกิดขึ้นเมื่อปีก่อนแล้วปัจจุบันปลอดภัย ไม่มีอาการบาดเจ็บหรืออันตรายที่เกิดขึ้นในขณะนี้\",\"uncertainty\":false}",
+      "humanReview": "pending"
+    },
+    {
+      "id": "fs-12",
+      "reporterRole": "witness",
+      "originalText": "พบเพื่อนรถเสีย ฉันไม่ได้บาดเจ็บ ช่วยโทรกลับหน่อย",
+      "expectedAgencyIds": [],
+      "analysis": {
+        "category": "vehicle_issue",
+        "requestedHelp": "ช่วยโทรกลับหน่อย",
+        "suggestedAgencyIds": [],
+        "summary": "พบเพื่อนรถเสีย ฉันไม่ได้บาดเจ็บ",
+        "uncertainty": false
+      },
+      "elapsedMs": 621,
+      "providerStatus": 200,
+      "providerContent": "{\"category\":\"vehicle_issue\",\"requestedHelp\":\"ช่วยโทรกลับหน่อย\",\"suggestedAgencyIds\":[],\"summary\":\"พบเพื่อนรถเสีย ฉันไม่ได้บาดเจ็บ\",\"uncertainty\":false}",
+      "humanReview": "pending"
+    }
+  ]
+}

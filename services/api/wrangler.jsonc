@@ -14,6 +14,7 @@
   },
   "vars": {
     "ENVIRONMENT": "v1",
+    "REAL_AI_ENABLED": "true",
     "FIREBASE_PROJECT_ID": "resq-family-dev",
     "ALLOWED_ORIGIN": "https://resq-family-pilot.resq-family-2b2c333a.workers.dev",
     "DISPATCH_ORIGIN": "https://resq-family-api.resq-family-2b2c333a.workers.dev"

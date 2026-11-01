@@ -1,6 +1,6 @@
 export type Doc = Record<string, any>;
 export interface Transaction { get(path:string):Promise<Doc|null>; set(path:string,value:Doc):void; delete(path:string):void }
-export interface Database { transaction<T>(work:(tx:Transaction)=>Promise<T>):Promise<T>; get(path:string):Promise<Doc|null>; list(collection:string):Promise<Doc[]>; due(now:number):Promise<Doc[]>;remainingBudget?():number }
+export interface Database { transaction<T>(work:(tx:Transaction)=>Promise<T>):Promise<T>; get(path:string):Promise<Doc|null>; list(collection:string):Promise<Doc[]>; due(now:number):Promise<Doc[]>;dueAnalysis?(now:number):Promise<Doc[]>;remainingBudget?():number }
 export class DomainError extends Error { status:number; constructor(message:string,status=400){super(message);this.status=status;} }
 export const fail=(message:string,status=400):never=>{throw new DomainError(message,status);};
 export const id=(value:unknown):string=>typeof value==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(value)?value:fail('invalid_id');
@@ -14,6 +14,7 @@ export class MemoryDatabase implements Database {
   async get(p:string){return clone(this.docs.get(p)??null);}
   async list(c:string):Promise<Doc[]>{return [...this.docs].filter(([p])=>p.startsWith(c+'/')&&p.split('/').length===c.split('/').length+1).map(([p,d])=>({...clone(d),id:p.split('/').at(-1)}));}
   async due(now:number){return (await this.list('pushOutbox')).filter(d=>d.nextAttemptAt<=now).slice(0,10);}
+  async dueAnalysis(now:number){return (await this.list('analysisJobs')).filter(d=>d.nextAttemptAt<=now).sort((a,b)=>a.nextAttemptAt-b.nextAttemptAt).slice(0,1);}
   transaction<T>(work:(tx:Transaction)=>Promise<T>):Promise<T>{
     const result=this.lock.then(async()=>{const next=new Map(this.docs);const value=await work({get:async p=>clone(next.get(p)??null),set:(p,v)=>next.set(p,clone(v)),delete:p=>{next.delete(p);}});this.docs=next;return value;});
     this.lock=result.catch(()=>{});return result;
@@ -23,13 +24,14 @@ export function validateIncident(b:Doc,now:number):Doc {
   if(!['self','witness'].includes(b.reporterRole))fail('invalid_role');
   if(!categories.includes(b.category))fail('invalid_category');
   if(!['ai','rules','original'].includes(b.analysisSource))fail('invalid_analysis');
+  if(b.aiConsentVersion!==undefined&&b.aiConsentVersion!=='2026-11-01-v1')fail('invalid_ai_consent');
   if(!Array.isArray(b.agencyIds)||b.agencyIds.length>3||b.agencyIds.some((a:unknown)=>!agencies.includes(a as string)))fail('invalid_agency');
   let location=null;
   if(b.location!==null){const l=b.location;const at=Date.parse(l?.capturedAt);
     if(!l||!Number.isFinite(l.latitude)||Math.abs(l.latitude)>90||!Number.isFinite(l.longitude)||Math.abs(l.longitude)>180||!Number.isFinite(l.accuracyMeters)||l.accuracyMeters<0||!Number.isFinite(at)||at-now>10000)fail('invalid_location');
     location={latitude:l.latitude,longitude:l.longitude,accuracyMeters:l.accuracyMeters,capturedAt:new Date(at).toISOString()};
   }
-  return {requestId:id(b.requestId),reporterRole:b.reporterRole,originalText:text(b.originalText,1500),summary:text(b.summary,1500),category:b.category,requestedHelp:text(b.requestedHelp,300,false),agencyIds:[...new Set(b.agencyIds)],analysisSource:b.analysisSource,location};
+  return {requestId:id(b.requestId),reporterRole:b.reporterRole,originalText:text(b.originalText,1500),summary:text(b.summary,1500),category:b.category,requestedHelp:text(b.requestedHelp,300,false),agencyIds:[...new Set(b.agencyIds)],analysisSource:b.analysisSource,location,...(b.aiConsentVersion?{aiConsentVersion:b.aiConsentVersion}:{})};
 }
 export class FamilyService {
   db:Database;now:()=>number;
@@ -76,14 +78,15 @@ export class FamilyService {
       tx.set('pushOutbox/'+jobId,{familyId:fid,incidentId:iid,recipientUid,deviceId,deviceUpdatedAt:d.updatedAt,revision:incident.revision,state:'pending',attempts:0,leaseUntil:0,nextAttemptAt:this.now(),expiresAt:this.now()+300000});incident.deliveries??={};incident.deliveries[jobId]={recipientUid,revision:incident.revision,state:'pending',attempts:0};count++;
     }
   }return count;}
-  async createIncident(uid:string,fid:string,raw:Doc){const iid=await digest(uid+':'+id(raw.requestId));
+  async createIncident(uid:string,fid:string,raw:Doc,{aiEnabled=false}:{aiEnabled?:boolean}={}){const iid=await digest(uid+':'+id(raw.requestId));
     return this.db.transaction(async tx=>{const f=await this.member(tx,uid,fid);const path='families/'+fid+'/incidents/'+iid;const old=await tx.get(path);const previous=await tx.get('incidentRequests/'+iid);if(previous&&previous.familyId!==fid)fail('idempotency_conflict',409);
       const payload=validateIncident(raw,old?.createdAt??this.now());const hash=await digest(JSON.stringify(payload));
-      if(old){if(old.payloadHash!==hash)fail('idempotency_conflict',409);return {incidentId:iid,storedAt:old.createdAt,pushState:old.pushState};}
+      if(old){if(old.payloadHash!==hash)fail('idempotency_conflict',409);return {incidentId:iid,storedAt:old.createdAt,pushState:old.pushState,aiState:old.ai?.state??'disabled'};}
       const stale=payload.location&&this.now()-Date.parse(payload.location.capturedAt)>120000;
-      const incident={...payload,location:stale?null:payload.location,locationOmittedReason:stale?'stale':null,senderUid:uid,senderName:f.members[uid].displayName,recipientUids:Object.keys(f.members).filter(k=>k!==uid),status:'active',revision:1,createdAt:this.now(),payloadHash:hash,acks:{},pushState:'pending'};
+      const incident:Doc={...payload,location:stale?null:payload.location,locationOmittedReason:stale?'stale':null,senderUid:uid,senderName:f.members[uid].displayName,recipientUids:Object.keys(f.members).filter(k=>k!==uid),status:'active',revision:1,createdAt:this.now(),payloadHash:hash,acks:{},pushState:'pending'};
+      if(payload.aiConsentVersion){incident.ai={state:aiEnabled?'pending':'disabled',requestedAt:this.now()};if(aiEnabled)tx.set('analysisJobs/'+iid,{familyId:fid,incidentId:iid,senderUid:uid,revision:1,state:'pending',attempts:0,leaseUntil:0,nextAttemptAt:this.now(),expiresAt:this.now()+180000});}
       const jobs=await this.jobs(tx,fid,iid,incident,f);if(jobs===0)incident.pushState='no_recipients';tx.set(path,incident);tx.set('incidentRequests/'+iid,{familyId:fid,createdAt:this.now()});
-      return {incidentId:iid,storedAt:incident.createdAt,pushState:incident.pushState};
+      return {incidentId:iid,storedAt:incident.createdAt,pushState:incident.pushState,aiState:incident.ai?.state??'disabled'};
     });
   }
   async readable(tx:Transaction,uid:string,fid:string,iid:string){await this.member(tx,uid,fid);const i=await tx.get('families/'+fid+'/incidents/'+id(iid));

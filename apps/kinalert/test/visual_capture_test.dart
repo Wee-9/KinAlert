@@ -52,6 +52,10 @@ void main() {
         'preparation',
         'push-denied',
         'form-error',
+        'family-ai',
+        'family-ai-pending',
+        'family-ai-unavailable',
+        'sender-ai',
         'ai',
         'login',
       ]) {
@@ -73,9 +77,9 @@ void main() {
         if (scene == 'join') {
           b.state['home']['family'] = null;
         }
-        if (['listening', 'counting', 'stored'].contains(scene)) {
+        if (['listening', 'counting', 'stored', 'sender-ai'].contains(scene)) {
           b.state['sos'] = {
-            'phase': scene == 'stored' ? 'active' : scene,
+            'phase': ['stored', 'sender-ai'].contains(scene) ? 'active' : scene,
             'seconds': 5,
             'reporterRole': 'self',
             'text': 'รถเสียอยู่ข้างทาง ต้องการให้ครอบครัวติดต่อกลับ',
@@ -86,7 +90,14 @@ void main() {
               'รถเสียอยู่ข้างทาง ต้องการให้ครอบครัวติดต่อกลับ';
           b.state['speechStatus'] = 'กำลังฟัง…';
         }
-        if (['self', 'witness', 'timeline'].contains(scene)) {
+        if ([
+          'self',
+          'witness',
+          'timeline',
+          'family-ai',
+          'family-ai-pending',
+          'family-ai-unavailable',
+        ].contains(scene)) {
           b.state['detail'] = {
             'id': 'i',
             'revision': 1,
@@ -119,6 +130,30 @@ void main() {
             'deliveries': {
               'd': {'revision': 1, 'state': 'accepted'},
             },
+          };
+        }
+        if (scene.startsWith('family-ai')) {
+          b.state['detail']['ai'] = scene == 'family-ai-pending'
+              ? {'state': 'pending'}
+              : scene == 'family-ai-unavailable'
+              ? {'state': 'unavailable', 'reason': 'provider_unavailable'}
+              : {
+                  'state': 'ready',
+                  'summary': 'รถเสียอยู่ข้างทาง ต้องการให้ครอบครัวติดต่อกลับ',
+                  'requestedHelp': 'ต้องการให้ครอบครัวติดต่อกลับ',
+                  'category': 'vehicle_issue',
+                  'suggestedAgencyIds': [],
+                  'uncertainty': true,
+                };
+        }
+        if (scene == 'sender-ai') {
+          b.state['sentAi'] = {
+            'state': 'ready',
+            'summary': 'รถเสียอยู่ข้างทาง ต้องการให้ครอบครัวติดต่อกลับ',
+            'requestedHelp': 'ต้องการให้ครอบครัวติดต่อกลับ',
+            'category': 'vehicle_issue',
+            'suggestedAgencyIds': [],
+            'uncertainty': false,
           };
         }
         if (scene == 'ai') {

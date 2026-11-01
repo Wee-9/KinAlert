@@ -10,6 +10,7 @@ part 'screens/sos_screens.dart';
 part 'screens/family_screens.dart';
 part 'screens/incident_screens.dart';
 part 'screens/settings_screens.dart';
+part 'screens/ai_summary_screens.dart';
 
 class KinAlertApp extends StatelessWidget {
   const KinAlertApp({super.key, this.bridge});

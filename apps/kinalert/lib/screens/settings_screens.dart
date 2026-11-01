@@ -202,6 +202,39 @@ extension _SettingsScreens on _KinAlertPageState {
             style: const TextStyle(fontSize: 12, color: KinColors.muted),
           ),
         ]),
+        card([
+          Material(
+            color: Colors.transparent,
+            child: SwitchListTile(
+              key: const Key('real-ai-toggle'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('AI วิเคราะห์และสรุปให้ครอบครัว'),
+              subtitle: const Text('ใช้กับเหตุใหม่หลังนับถอยหลัง'),
+              value: s['realAiEnabled'] == true,
+              onChanged: busy
+                  ? null
+                  : (value) => act('setRealAi', {'enabled': value.toString()}),
+            ),
+          ),
+          const Text(
+            'เมื่อเปิด ระบบส่งข้อความที่พูดหรือพิมพ์และบทบาทผู้แจ้งไปยัง Groq เพื่อสรุปและแนะนำหน่วยงาน ไม่แนบข้อมูล GPS หรือรายชื่อครอบครัวแยกต่างหาก ข้อความเองอาจมีข้อมูลส่วนตัว',
+            style: TextStyle(fontSize: 13, color: KinColors.muted),
+          ),
+          gap(),
+          if (home['aiEnabled'] != true)
+            const KinNotice(
+              'เซิร์ฟเวอร์ยังไม่ได้เปิด AI เหตุจริง ข้อความเดิมและการแจ้งครอบครัวยังใช้งานได้',
+            ),
+          const SelectableText(
+            'นโยบายข้อมูล: https://console.groq.com/docs/your-data',
+            style: TextStyle(fontSize: 12, color: KinColors.blue),
+          ),
+          gap(),
+          const Text(
+            'การแจ้งครอบครัวไม่รอสรุป AI และผลสรุปไม่ใช่การวินิจฉัย',
+            style: TextStyle(fontSize: 12, color: KinColors.muted),
+          ),
+        ]),
         KinCard(
           color: const Color(0xffedf3ff),
           child: InkWell(
@@ -237,7 +270,7 @@ extension _SettingsScreens on _KinAlertPageState {
                 ),
                 gap(),
                 const Text(
-                  'ทดลองจัดประเภทและสรุปเหตุด้วย Groq\nเหตุจริงใช้ข้อความเดิมและกฎสำรอง',
+                  'ทดลองจัดประเภทและสรุปเหตุด้วย Groq จากตัวอย่างสมมติ',
                   style: TextStyle(color: KinColors.muted, fontSize: 14),
                 ),
               ],
@@ -342,7 +375,7 @@ extension _SettingsScreens on _KinAlertPageState {
         ),
         gap(18),
         const KinNotice(
-          'ไม่ส่งเหตุจริง พิกัด หรือข้อมูลครอบครัวไปยัง Groq ผล AI อาจไม่ครบหรือคลาดเคลื่อน',
+          'ห้องทดลองนี้ส่งเฉพาะตัวอย่างสมมติไปยัง Groq ผล AI อาจไม่ครบหรือคลาดเคลื่อน การสรุปเหตุที่แจ้งให้ครอบครัวเปิด/ปิดแยกได้ในตั้งค่า',
           icon: Icons.shield_outlined,
         ),
         if (cases.isEmpty)

@@ -194,8 +194,12 @@ extension _IncidentScreens on _KinAlertPageState {
                   ],
                 ),
               ),
-              statusPill(i['status']),
             ],
+          ),
+          gap(10),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: statusPill(i['status']),
           ),
         ], color: KinColors.blush),
         if (witness)
@@ -205,6 +209,7 @@ extension _IncidentScreens on _KinAlertPageState {
             color: KinColors.amber,
             background: Color(0xfffff4df),
           ),
+        aiSummaryCard(i['ai'] as Map?, witness: witness),
         card([
           const Text(
             'ข้อความเดิม',

@@ -9,7 +9,7 @@ const config=globalThis.KINALERT_CONFIG??globalThis.RESQ_PILOT_CONFIG??{};
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const Speech=globalThis.SpeechRecognition??globalThis.webkitSpeechRecognition;
-const state={version:'1.2.0',configured:false,secure:isSecureContext,standalone,signedIn:false,registered:false,home:null,detail:null,incidents:[],invite:null,error:'',notice:'',speechText:'',speechStatus:'',speechTestPassed:false,gpsTestPassed:false,lastSyncedAt:0,gpsStatus:'ยังไม่มีตำแหน่ง',pushStatus:'ยังไม่ได้เปิดรับแจ้งเตือน',foregroundMessageSequence:0,notification:null,online:navigator.onLine,catalog,demo:null,demoCases:[]};
+const state={version:'1.3.0',configured:false,secure:isSecureContext,standalone,signedIn:false,registered:false,home:null,detail:null,incidents:[],invite:null,error:'',notice:'',speechText:'',speechStatus:'',speechTestPassed:false,gpsTestPassed:false,lastSyncedAt:0,gpsStatus:'ยังไม่มีตำแหน่ง',pushStatus:'ยังไม่ได้เปิดรับแจ้งเตือน',foregroundMessageSequence:0,notification:null,online:navigator.onLine,catalog,demo:null,demoCases:[],realAiEnabled:false,sentAi:null,sentIncident:null};
 let auth,messaging,recognition,speechTimer,generation=0,detailGeneration=0,refreshing=false,lastHomeRefresh=0,currentUid=null,loggingOut=false;
 const poll=new PollGate();
 let installationId;try{installationId=localStorage.getItem('resq-family-installation')||crypto.randomUUID();localStorage.setItem('resq-family-installation',installationId);}catch{installationId=crypto.randomUUID();}
@@ -19,7 +19,8 @@ async function api(path,body,method=body?'POST':'GET'){
  const token=await user.getIdToken();const r=await fetch(config.apiBaseUrl.replace(/\/$/,'')+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
  const result=await r.json();if(gen!==generation||auth?.currentUser?.uid!==user.uid)throw Error('session_changed');if(!r.ok)throw Error(result.error||'api_failed');return result;
 }
-const sos=new SosController({submit:async payload=>{const fid=state.home?.family?.id;if(!fid)throw Error('family_required');return api('/families/'+fid+'/incidents',payload);}});
+const sos=new SosController({submit:async payload=>{const fid=state.home?.family?.id;if(!fid)throw Error('family_required');const gen=generation;const receipt=await api('/families/'+fid+'/incidents',payload);if(gen===generation&&sos.frozen?.requestId===payload.requestId){state.sentIncident={familyId:fid,id:receipt.incidentId,requestId:payload.requestId};state.sentAi=receipt.aiState?{state:receipt.aiState}:null;poll.success(Date.now(),0);}return receipt;}});
+function aiPreference(uid){try{const value=localStorage.getItem('kinalert-ai-summary:'+uid);return value===null||value==='1';}catch{return false;}}
 function stopSpeech(abort=true){const previous=recognition;recognition=null;clearTimeout(speechTimer);if(abort)previous?.abort();else previous?.stop();}
 function gps(){const gen=generation;const currentSos=sos.state;state.gpsStatus='กำลังอ่านตำแหน่ง';if(!navigator.geolocation){state.gpsStatus='อุปกรณ์ไม่รองรับตำแหน่ง';return;}
  state.gpsTestPassed=false;navigator.geolocation.getCurrentPosition(p=>{if(gen!==generation||currentSos!==sos.state)return;try{sos.location(normalizePosition(p));state.gpsTestPassed=true;state.gpsStatus='อ่านตำแหน่งแล้ว';}catch{state.gpsStatus='ค่าตำแหน่งไม่ถูกต้อง';}},e=>{if(gen===generation&&currentSos===sos.state)state.gpsStatus='อ่านตำแหน่งไม่ได้ ('+e.code+') จะส่งโดยไม่มีพิกัด';},{enableHighAccuracy:true,maximumAge:0,timeout:8000});}
@@ -34,7 +35,11 @@ function speech(testOnly=false){if(!Speech){state.speechStatus='เบราว�
 async function refresh(force=false){if(!auth?.currentUser||refreshing||loggingOut||!poll.begin(Date.now(),state.online!==false,force))return;refreshing=true;const gen=generation;
  try{let home=state.home;if(force||!home||Date.now()-lastHomeRefresh>=30000){home=await api('/bootstrap');if(gen!==generation)return;state.home=home;state.registered=home.devices.some(d=>d.installationId===installationId);lastHomeRefresh=Date.now();state.lastSyncedAt=lastHomeRefresh;}
   poll.success(Date.now(),state.detail?5000:30000);
-  if(!home.family){state.incidents=[];state.detail=null;return;}
+  if(!home.family){state.incidents=[];state.detail=null;state.sentAi=null;state.sentIncident=null;return;}
+  const sent=state.sentIncident;
+  if(sent&&sos.state.phase==='active'&&sent.requestId===sos.frozen?.requestId&&!state.detail&&!pendingIncident&&state.sentAi?.state==='pending'){
+   const detail=await api('/families/'+sent.familyId+'/incidents/'+sent.id);if(gen!==generation||state.sentIncident!==sent||sent.requestId!==sos.frozen?.requestId)return;state.sentAi=detail.ai??{state:'unavailable'};poll.success(Date.now(),state.sentAi.state==='pending'?2000:30000);return;
+  }
   if(pendingIncident&&pendingFamily){const iid=pendingIncident,fid=pendingFamily;pendingIncident=null;pendingFamily=null;await openIncident(fid,iid);}
   else if(state.detail){const routeGen=detailGeneration;const iid=state.detail.id;try{const detail=await api('/families/'+home.family.id+'/incidents/'+iid);if(routeGen===detailGeneration&&state.detail?.id===iid)state.detail=detail;}catch(e){if(gen===generation&&routeGen===detailGeneration)state.detail=null;throw e;}}
   else{const r=await api('/families/'+home.family.id+'/incidents');if(gen===generation)state.incidents=r.incidents;}
@@ -50,7 +55,7 @@ async function push(){const supported='Notification'in globalThis&&'serviceWorke
  const gen=generation;const serviceWorkerRegistration=await navigator.serviceWorker.register('/firebase-messaging-sw.js',{scope:'/'});await navigator.serviceWorker.ready;
  const token=await getToken(messaging,{vapidKey:config.vapidKey,serviceWorkerRegistration});if(!token||gen!==generation)throw Error('session_changed');
  await api('/devices',{installationId,registrationValue:token});state.registered=true;state.pushStatus='ลงทะเบียนรับแจ้งเตือนกับเซิร์ฟเวอร์แล้ว';await refresh(true);}
-function clearPrivate(){stopSpeech();sos.reset();detailGeneration++;state.openingIncident=false;state.home=null;state.detail=null;state.incidents=[];state.invite=null;state.inviteCode='';state.demo=null;state.demoCases=[];state.notification=null;state.foregroundMessageSequence=0;state.speechText='';state.speechStatus='';state.speechTestPassed=false;state.gpsTestPassed=false;state.lastSyncedAt=0;state.gpsStatus='ยังไม่มีตำแหน่ง';state.pushStatus='ยังไม่ได้เปิดรับแจ้งเตือน';state.registered=false;state.error='';state.notice='';refreshing=false;lastHomeRefresh=0;poll.reset();}
+function clearPrivate(){stopSpeech();sos.reset();detailGeneration++;state.openingIncident=false;state.home=null;state.detail=null;state.incidents=[];state.invite=null;state.inviteCode='';state.demo=null;state.demoCases=[];state.realAiEnabled=false;state.sentAi=null;state.sentIncident=null;state.notification=null;state.foregroundMessageSequence=0;state.speechText='';state.speechStatus='';state.speechTestPassed=false;state.gpsTestPassed=false;state.lastSyncedAt=0;state.gpsStatus='ยังไม่มีตำแหน่ง';state.pushStatus='ยังไม่ได้เปิดรับแจ้งเตือน';state.registered=false;state.error='';state.notice='';refreshing=false;lastHomeRefresh=0;poll.reset();}
 globalThis.kinAlert={snapshot:()=>JSON.stringify({...state,notificationPermission:globalThis.Notification?.permission??'unsupported',pushSupported:'Notification'in globalThis&&'serviceWorker'in navigator&&'PushManager'in globalThis,isIos:ios,speechSupported:Boolean(Speech),currentInstallationId:installationId,sos:sos.state}),run:async(action,json='{}')=>{
  try{const d=JSON.parse(json);state.error='';state.notice='';
   if(action==='dismissFeedback')return;
@@ -69,7 +74,8 @@ globalThis.kinAlert={snapshot:()=>JSON.stringify({...state,notificationPermissio
   else if(action==='push')await push();
   else if(action==='revokeDevice'){await api('/devices/'+d.id,null,'DELETE');if(d.id===installationId){state.registered=false;if(state.home)state.home.devices=state.home.devices.filter(device=>device.installationId!==installationId);if(messaging)try{await deleteToken(messaging);}catch{throw Error('device_revoked_local_cleanup_pending');}}await refresh(true);state.notice='ถอนการรับแจ้งเตือนของอุปกรณ์แล้ว';}
   else if(action==='refresh')await refresh(true);
-  else if(action==='start'){if(loggingOut)throw Error('session_changed');if(!state.home?.family)throw Error('family_required');sos.start(d.role);stopSpeech();detailGeneration++;state.openingIncident=false;state.detail=null;state.speechText='';state.speechTestPassed=false;state.speechStatus=d.textOnly==='true'?'พิมพ์เหตุการณ์แทนเสียง':'';gps();if(d.textOnly!=='true')speech();}
+  else if(action==='setRealAi'){if(!auth?.currentUser)throw Error('not_signed_in');if(!['idle','cancelled','active'].includes(sos.state.phase))throw Error('finish_or_cancel_current');state.realAiEnabled=d.enabled==='true';try{localStorage.setItem('kinalert-ai-summary:'+auth.currentUser.uid,state.realAiEnabled?'1':'0');}catch{state.notice='บันทึกค่าในเครื่องไม่ได้ การตั้งค่านี้ใช้เฉพาะครั้งนี้';}}
+  else if(action==='start'){if(loggingOut)throw Error('session_changed');if(!state.home?.family)throw Error('family_required');sos.start(d.role,state.realAiEnabled&&state.home.aiEnabled?{aiConsentVersion:'2026-11-01-v1'}:{});stopSpeech();detailGeneration++;state.openingIncident=false;state.detail=null;state.sentAi=null;state.sentIncident=null;state.speechText='';state.speechTestPassed=false;state.speechStatus=d.textOnly==='true'?'พิมพ์เหตุการณ์แทนเสียง':'';gps();if(d.textOnly!=='true')speech();}
   else if(action==='speech'){if(sos.state.phase!=='listening')throw Error('not_listening');speech();}
   else if(action==='testSpeech')speech(true);
   else if(action==='textMode'){stopSpeech();state.speechText='';state.speechStatus='พิมพ์เหตุการณ์แทนเสียง';}
@@ -79,7 +85,7 @@ globalThis.kinAlert={snapshot:()=>JSON.stringify({...state,notificationPermissio
   else if(action==='resume')sos.resume();
   else if(action==='sendNow')await sos.sendNow();
   else if(action==='retry')await sos.retry();
-  else if(action==='resetSos')sos.reset();
+  else if(action==='resetSos'){sos.reset();state.sentAi=null;state.sentIncident=null;}
   else if(action==='gps')gps();
   else if(action==='openIncident')await openIncident(d.familyId||state.home.family.id,d.id);
   else if(action==='closeIncident'){detailGeneration++;state.openingIncident=false;state.detail=null;await refresh(true);}
@@ -97,7 +103,7 @@ addEventListener('online',()=>{state.online=true;poll.reset();void refresh();});
 setInterval(()=>{sos.tick();if(document.visibilityState==='visible'&&auth?.currentUser)void refresh();},100);
 async function initialize(){if(!config.firebase?.projectId||!config.firebase.apiKey||!config.firebase.appId||!config.apiBaseUrl){state.error='ยังไม่ได้ตั้งค่า Firebase/API สำหรับ V1';return;}
  try{auth=getAuth(initializeApp(config.firebase));await setPersistence(auth,browserLocalPersistence);state.configured=true;
-  onAuthStateChanged(auth,user=>{if(currentUid!==user?.uid){generation++;clearPrivate();currentUid=user?.uid??null;if(user&&pendingLink.has('invite')){state.inviteCode=pendingLink.get('invite');pendingLink.delete('invite');}}state.signedIn=Boolean(user);state.email=user?.email??'';if(user)void refresh();});
+  onAuthStateChanged(auth,user=>{if(currentUid!==user?.uid){generation++;clearPrivate();currentUid=user?.uid??null;if(user){state.realAiEnabled=aiPreference(user.uid);if(pendingLink.has('invite')){state.inviteCode=pendingLink.get('invite');pendingLink.delete('invite');}}}state.signedIn=Boolean(user);state.email=user?.email??'';if(user)void refresh();});
   if(await isSupported()){messaging=getMessaging();onMessage(messaging,p=>{if(!state.signedIn)return;state.foregroundMessageSequence++;const d=p.data;if(d?.kind==='family_incident'&&/^[a-zA-Z0-9_-]+$/.test(d.incidentId??'')&&/^[a-zA-Z0-9_-]+$/.test(d.familyId??''))state.notification={familyId:d.familyId,incidentId:d.incidentId};void refresh(true);});}
  }catch{state.error='เชื่อม Firebase ไม่สำเร็จ';}}
 initialize();

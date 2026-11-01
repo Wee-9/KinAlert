@@ -1,5 +1,26 @@
 # แผนจัดระเบียบ ResQ และเตรียม GitHub
 
+## งานปัจจุบัน — วิเคราะห์หน่วยงานหลังนับถอยหลังพร้อมแจ้งครอบครัว
+
+คำสั่งล่าสุด: ให้AIวิเคราะห์และสรุปให้ครอบครัวด้วย จึงเปลี่ยนจากผลโทรชั่วคราวฝั่งผู้แจ้งเป็นผลAIแยกที่เซิร์ฟเวอร์บันทึกให้สมาชิกที่มีสิทธิ์อ่าน ข้อความเดิม/GPS/frozenpayload/การรับทราบไม่ถูกเขียนทับ ใช้Groqที่อนุญาตไว้ก่อน การเทรนโมเดลเองยังเป็นข้อเสนอไม่อ้างว่าทำแล้ว
+แผนที่ใช้ต่อ: docs/superpowers/plans/2026-11-01-family-ai-summary.md (แทนโครงร่างephemeralในparallel-agency-analysis) Flow: บันทึกเหตุ+outboxทันที →ส่งPushและเรียกงานAIคนละinvocation →ครอบครัวอ่านต้นฉบับได้ทันที/สรุปอัปเดตเมื่อพร้อม;มีdurableAIjob/lease/quota/expiryเพื่อไม่ค้างกำลังสรุปตลอด
+
+ข้อมูลเพิ่มจากผู้ใช้: ต้องการพิจารณาเทรนโมเดลเองแทนGroq และส่งภาพเกณฑ์อาจารย์(Demo,Design/Training,ProcessReview,TestingResults)แล้ว บันทึกเทียบเกณฑ์ใน docs/assessment-alignment.md การเลือกเปลี่ยนproviderยังเป็นคำถามรอคำตอบ ไม่ตีความภาพว่าอนุมัติเทรน/ใช้ข้อมูลจริงเพิ่มเติม;flowแจ้งครอบครัวขนานกับตัววิเคราะห์ยังคงเดิม
+
+ผู้ใช้สั่งให้ทำงานคล้ายโค้ดเดิม: พูด/พิมพ์เหตุ → นับถอยหลังครบ → วิเคราะห์หน่วยงานที่ควรโทร พร้อมแจ้งครอบครัว และยืนยันผ่านคำถามให้ส่งข้อความเหตุจริง+บทบาทไป Groq Free แล้ว ไม่แนบGPS/รายชื่อให้Groq
+เป้าหมาย: ส่งข้อความเดิม+GPSเข้าระบบครอบครัวทันทีโดยไม่รอAI;คำแนะนำโทรเป็นผลแยกที่อัปเดตบนหน้าผลส่ง/กำลังส่ง/ลองคำขอเดิม ให้โทรจากcatalogเดิมเท่านั้น
+Flow: เก็บข้อความ/บทบาท/GPS →5sหรือส่งทันที →สองงานขนาน: durableincident+Push และAIแนะนำหน่วยงาน≤4s →แสดงสถานะแต่ละงานตามจริง/ปุ่มโทรกดยืนยันเอง →รับทราบ/ประวัติเดิม
+ไฟล์/ระบบ: browserSOS+bridge, Flutterหน้าส่งเหตุ/โทร/ตั้งค่า, API endpoint AIจริง+โควต้า/featureflag, tests/contracts/docs/CloudflareAPI+frontend และGitHubbranch codex/parallel-agency-analysis
+ตรวจรับ: 4999msไม่เรียกAI/ไม่ส่ง;ครบ5000msเรียกทั้งคู่โดยAIไม่กั้นreceipt;retryไม่ส่งAIซ้ำ/ไม่เปลี่ยนfrozenpayload;ยกเลิกไม่ส่งทั้งคู่;lateAI/accountchangeไม่ปน;serverส่งGroqเฉพาะtext/roleและปฏิเสธextras;เบอร์จากcatalogเท่านั้น;fullchecks/build/review/syntheticlivecheckผ่านก่อนdeploy
+
+- [x] Task1 ตรึงแผน/เขียนregressionREDสำหรับparallel/countdown/lateAI/frozenretry
+- [x] Task2 APIจริง:validateเฉพาะข้อมูลที่อนุญาต,auth,featureflag,quota/timeout/fallback,ไม่แก้incidentเดิม
+- [x] Task3 bridge+SOSส่งขนาน/ตั้งค่าเปิดปิดAI/ข้อมูลไม่ปนข้ามบัญชี
+- [x] Task4 UIคำแนะนำโทรบนหน้าหลังนับ พร้อมสถานะAI/ครอบครัวแยกกันและปุ่มโทรคงตำแหน่ง
+- [ ] Task5 fullchecks/review/ประเมินด้วยข้อมูลสมมติ/deploy/ตรวจasset/GitHubและคู่มือ
+
+ขอบเขตเดิมที่ถูกเปลี่ยนโดยคำสั่งใหม่นี้: synthetic-onlyยังคงสำหรับห้องทดลองเดิม แต่endpointใหม่อนุญาตข้อความเหตุจริง;AIเริ่มหลังcountdownแทนระหว่างcountdown ไม่อัปเดตเหตุ/frozenpayloadย้อนหลัง ไม่โทรหรือแจ้งเหตุจริงแทนผู้ใช้ระหว่างพัฒนา
+
 ## งานปัจจุบัน — นำ KinAlert ขึ้น GitHub
 
 ผู้ใช้สั่งนำโค้ดขึ้น GitHub และยืนยันสร้าง repository ใหม่ Wee-9/KinAlert แบบ Private
