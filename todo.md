@@ -17,7 +17,10 @@ Flow: เก็บข้อความ/บทบาท/GPS →5sหรือส
 - [x] Task2 APIจริง:validateเฉพาะข้อมูลที่อนุญาต,auth,featureflag,quota/timeout/fallback,ไม่แก้incidentเดิม
 - [x] Task3 bridge+SOSส่งขนาน/ตั้งค่าเปิดปิดAI/ข้อมูลไม่ปนข้ามบัญชี
 - [x] Task4 UIคำแนะนำโทรบนหน้าหลังนับ พร้อมสถานะAI/ครอบครัวแยกกันและปุ่มโทรคงตำแหน่ง
-- [ ] Task5 fullchecks/review/ประเมินด้วยข้อมูลสมมติ/deploy/ตรวจasset/GitHubและคู่มือ
+- [x] Task5 fullchecks102/review3Importantแก้RED→GREEN/Groq12ตัวอย่างพัฒนา/live5checksผ่านและล้างfixture/deployAPI+frontend/9assetshashตรง/CIจริงผ่าน/DraftPR1และคู่มือ
+
+ผลส่งมอบ1.3.0+6: AIคัดใจความจากต้นฉบับให้ครอบครัวและแนะนำหน่วยงานหลังบันทึกเหตุแล้ว ไม่รอAIก่อนแจ้งต้นฉบับ/GPS;สรุปที่เขียนเพิ่มนอกต้นฉบับถูกปฏิเสธเพื่อลดการเติมข้อมูลเอง APIversion54a09c6e-f8c4-413d-9765-6cdac9438e57/frontend31f33789-962c-4dba-ae40-a2bc55231f6a sourcef47342b รายละเอียดdocs/kinalert-1.3-validation.md
+ข้อจำกัดคงเหลือ: physical iPhone/iPad QAรุ่นใหม่นี้ยังไม่รับรอง;AIเลือกหน่วยงานไม่ครบในบางกรณีและการคัดข้อความอาจตกบริบท คะแนน12เคสเป็นdevelopmentไม่ใช่heldout;ยังไม่เทรนโมเดลเอง;DraftPRยังไม่merge main;Minorรูปแบบบรรทัดเอกสารเลื่อนไว้ ไม่เปลี่ยน6โฟลเดอร์ที่คำสั่งลบเคยถูกปฏิเสธ
 
 ขอบเขตเดิมที่ถูกเปลี่ยนโดยคำสั่งใหม่นี้: synthetic-onlyยังคงสำหรับห้องทดลองเดิม แต่endpointใหม่อนุญาตข้อความเหตุจริง;AIเริ่มหลังcountdownแทนระหว่างcountdown ไม่อัปเดตเหตุ/frozenpayloadย้อนหลัง ไม่โทรหรือแจ้งเหตุจริงแทนผู้ใช้ระหว่างพัฒนา
 

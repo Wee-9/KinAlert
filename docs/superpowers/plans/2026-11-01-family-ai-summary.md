@@ -35,6 +35,6 @@
 - [x] RED widgets: family AI pending/ready/unavailable/uncertain + original visible, witness identity unchanged, direct catalog calls for sender/receiver, stable button order, no false delivery/ack. Settings disclosure/opt-out.
 - [x] AI card with facts summary, explicit requested help when present, classification, catalog recommendation. Show loading/fallback states; result updates without moving phone targets. Version1.3.0+6; update guide/contracts/rubric and capture390/768.
 ### 5. Verification and delivery
-- [ ] Fullchecks/analyze/build; fresh review, fix Important with failing regression first. Synthetic live provider/Firestore job checks only, clean fixtures.
-- [ ] Deploy reviewed API+flag and frontend to existing Workers preserving credentials/Cron. Verify asset hashes/guards/old paths. Publish branch and CI evidence, no force push or unrelated cleanup.
-- [ ] Update todo/ledger/validation with actual results and physical iPhone/iPad acceptance pending. No claim own model trained or semantic AI correctness certified.
+- [x] Fullchecks/analyze/build; fresh review, fix Important with failing regression first. Synthetic live provider/Firestore job checks only, clean fixtures. Final102 tests, reviewer3Important fixed, live5checks pass.
+- [x] Deploy reviewed API+flag and frontend to existing Workers preserving credentials/Cron. Verify asset hashes/guards/old paths. Publish branch and CI evidence, no force push or unrelated cleanup. 9asset hashes/3authguards pass; DraftPR1 and GitHubActions41317501355 success.
+- [x] Update todo/ledger/validation with actual results and physical iPhone/iPad acceptance pending. No claim own model trained or semantic AI correctness certified. See docs/kinalert-1.3-validation.md.
