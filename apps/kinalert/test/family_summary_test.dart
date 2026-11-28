@@ -189,6 +189,10 @@ void main() {
       };
       b.state['sentAi'] = {'state': 'pending'};
       await t.pumpWidget(KinAlertApp(bridge: b));
+      await t.ensureVisible(find.text('เปิดหน้าการโทร'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('เปิดหน้าการโทร'));
+      await t.pumpAndSettle();
       await t.ensureVisible(find.text('โทร 1669'));
       await t.pumpAndSettle();
       final before = t.getTopLeft(find.text('โทร 1669'));

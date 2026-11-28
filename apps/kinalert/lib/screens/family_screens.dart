@@ -24,7 +24,7 @@ extension _FamilyScreens on _KinAlertPageState {
                 ),
               ),
               KinPill(
-                'สมาชิก ${members.length}/5 คน',
+                'สมาชิก ${members.length} คน',
                 color: KinColors.ink,
                 background: Colors.white,
               ),
@@ -51,58 +51,90 @@ extension _FamilyScreens on _KinAlertPageState {
           style: TextStyle(color: KinColors.muted, fontSize: 13),
         ),
         gap(18),
+        const Padding(
+          padding: EdgeInsets.only(bottom: 12),
+          child: Text(
+            'แตะสมาชิกเพื่อดูข้อมูลส่วนตัวและสุขภาพ',
+            style: TextStyle(color: KinColors.muted, fontSize: 13),
+          ),
+        ),
         for (final e in members.asMap().entries)
           KinCard(
             padding: 14,
-            child: Row(
-              children: [
-                KinAvatar(
-                  e.value['displayName']?.toString() ?? '',
-                  index: e.key,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${e.value['displayName']}${e.value['uid'] == home['uid'] ? ' (คุณ)' : ''}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
-                        ),
-                      ),
-                      gap(3),
-                      Text(
-                        'ลงทะเบียนอุปกรณ์ ${e.value['deviceCount'] ?? 0} เครื่อง',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: KinColors.muted,
-                        ),
-                      ),
-                      Text(
-                        e.value['role'] == 'owner' ? 'เจ้าของกลุ่ม' : 'สมาชิก',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: KinColors.blue,
-                        ),
-                      ),
-                    ],
+            child: InkWell(
+              key: Key('member-profile-${e.value['uid']}'),
+              onTap: busy ? null : () => openProfile(e.value['uid'].toString()),
+              child: Row(
+                children: [
+                  KinAvatar(
+                    e.value['displayName']?.toString() ?? '',
+                    index: e.key,
                   ),
-                ),
-                if (owner && e.value['uid'] != home['uid'])
-                  IconButton(
-                    tooltip: 'นำสมาชิกออก',
-                    onPressed: () => confirmRemove(
-                      e.value['uid'].toString(),
-                      e.value['displayName'].toString(),
-                    ),
-                    icon: const Icon(
-                      Icons.person_remove_outlined,
-                      color: KinColors.muted,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${e.value['displayName']}${e.value['uid'] == home['uid'] ? ' (คุณ)' : ''}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
+                          ),
+                        ),
+                        gap(3),
+                        Text(
+                          (e.value['relationship'] ?? '').toString().isEmpty
+                              ? 'ยังไม่ระบุความสัมพันธ์'
+                              : e.value['relationship'].toString(),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: KinColors.ink,
+                          ),
+                        ),
+                        Text(
+                          'ลงทะเบียนอุปกรณ์ ${e.value['deviceCount'] ?? 0} เครื่อง',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: KinColors.muted,
+                          ),
+                        ),
+                        Text(
+                          e.value['role'] == 'owner'
+                              ? 'เจ้าของกลุ่ม'
+                              : 'สมาชิก',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: KinColors.blue,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-              ],
+                  if (owner)
+                    IconButton(
+                      key: Key('member-relationship-${e.value['uid']}'),
+                      tooltip: 'กำหนดความสัมพันธ์',
+                      onPressed: busy ? null : () => editRelationship(e.value),
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        color: KinColors.red,
+                      ),
+                    ),
+                  if (owner && e.value['uid'] != home['uid'])
+                    IconButton(
+                      tooltip: 'นำสมาชิกออก',
+                      onPressed: () => confirmRemove(
+                        e.value['uid'].toString(),
+                        e.value['displayName'].toString(),
+                      ),
+                      icon: const Icon(
+                        Icons.person_remove_outlined,
+                        color: KinColors.muted,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         if (owner)
@@ -203,6 +235,42 @@ extension _FamilyScreens on _KinAlertPageState {
       ),
     ],
   );
+  Future<void> editRelationship(Map<String, dynamic> member) async {
+    var value = (member['relationship'] ?? '').toString();
+    final result = await showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text('ความสัมพันธ์ของ ${member['displayName']}'),
+        content: TextFormField(
+          key: const Key('member-relationship-input'),
+          initialValue: value,
+          maxLength: 40,
+          decoration: const InputDecoration(
+            labelText: 'ความสัมพันธ์ในครอบครัว',
+            helperText: 'เช่น แม่ พ่อ ลูก พี่ชาย',
+          ),
+          onChanged: (v) => value = v,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: const Text('ยกเลิก'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, value.trim()),
+            child: const Text('บันทึกความสัมพันธ์'),
+          ),
+        ],
+      ),
+    );
+    if (result != null) {
+      await act('setRelationship', {
+        'uid': member['uid'].toString(),
+        'relationship': result,
+      });
+    }
+  }
+
   Future<void> confirmRemove(String uid, String label) async {
     final yes = await showDialog<bool>(
       context: context,

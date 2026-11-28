@@ -9,15 +9,19 @@ import 'package:kinalert/kin_alert_app.dart';
 import 'package:kinalert/ui/kin_theme.dart';
 
 import 'kinalert_ui_test.dart' show KinFixture;
+import 'profile_test.dart' show ProfileFixture;
 
 void main() {
   testWidgets('capture KinAlert reference states for visual QA', (t) async {
     await t.runAsync(() async {
-      for (final family in ['KinQa', 'Roboto']) {
+      for (final family in ['Sarabun']) {
         final font = FontLoader(family);
         for (final path in [
-          'C:/Windows/Fonts/tahoma.ttf',
-          'C:/Windows/Fonts/tahomabd.ttf',
+          'assets/fonts/Sarabun-Regular.ttf',
+          'assets/fonts/Sarabun-Medium.ttf',
+          'assets/fonts/Sarabun-SemiBold.ttf',
+          'assets/fonts/Sarabun-Bold.ttf',
+          'assets/fonts/Sarabun-ExtraBold.ttf',
         ]) {
           font.addFont(
             File(path).readAsBytes().then((b) => ByteData.sublistView(b)),
@@ -56,12 +60,34 @@ void main() {
         'family-ai-pending',
         'family-ai-unavailable',
         'sender-ai',
-        'ai',
         'login',
+        'profile',
+        'profile-edit',
+        'profile-contacts',
+        'profile-member',
+        'register',
+        'create',
+        'paused',
+        'submitting',
+        'retry',
+        'calls',
+        'history-empty',
+        'nearby-idle',
+        'nearby-ready',
+        'nearby-error',
       ]) {
-        final b = KinFixture();
+        final b = scene.startsWith('profile') ? ProfileFixture() : KinFixture();
+        if (b is ProfileFixture) {
+          b.profile['emergencyContacts'] = [
+            {
+              'name': 'ผู้ติดต่อสมมติ',
+              'phone': '0891234567',
+              'relationship': 'แม่',
+            },
+          ];
+        }
         final at = DateTime(2026, 11, 1, 14, 32).millisecondsSinceEpoch;
-        if (scene == 'login') {
+        if (scene == 'login' || scene == 'register') {
           b.state = {'configured': true, 'signedIn': false};
         }
         if (scene == 'form-error') {
@@ -74,10 +100,18 @@ void main() {
             'currentInstallationId': 'this',
           });
         }
-        if (scene == 'join') {
+        if (scene == 'join' || scene == 'create') {
           b.state['home']['family'] = null;
         }
-        if (['listening', 'counting', 'stored', 'sender-ai'].contains(scene)) {
+        if ([
+          'listening',
+          'counting',
+          'stored',
+          'sender-ai',
+          'paused',
+          'submitting',
+          'retry',
+        ].contains(scene)) {
           b.state['sos'] = {
             'phase': ['stored', 'sender-ai'].contains(scene) ? 'active' : scene,
             'seconds': 5,
@@ -156,27 +190,48 @@ void main() {
             'uncertainty': false,
           };
         }
-        if (scene == 'ai') {
-          b.state['demoCases'] = [
-            {
-              'id': 'demo-001',
-              'text': 'รถเสีย เครื่องดับ ช่วยมารับ',
-              'reporterRole': 'self',
-            },
-          ];
-          b.state['demo'] = {
-            'analysis': {
-              'summary': 'รถเสีย เครื่องดับ ช่วยมารับ',
-              'category': 'vehicle_issue',
-              'requestedHelp': '',
-            },
+        final key = GlobalKey();
+        if (scene == 'history-empty') b.state['incidents'] = [];
+        if (scene.startsWith('nearby')) {
+          b.state['nearby'] = {
+            'status': scene == 'nearby-idle'
+                ? 'idle'
+                : scene == 'nearby-error'
+                ? 'error'
+                : 'ready',
+            'error': 'permission_denied',
+            'updatedAt': at,
+            'source': 'thailand_catalog',
+            'dataDate': '2026-11-02',
+            'location': scene == 'nearby-ready'
+                ? {'latitude': 13.75, 'longitude': 100.5, 'accuracyMeters': 20}
+                : null,
+            'places': scene == 'nearby-ready'
+                ? [
+                    {
+                      'id': 'hospital-1',
+                      'name': 'โรงพยาบาลตัวอย่าง',
+                      'type': 'hospital',
+                      'distanceMeters': 850,
+                      'latitude': 13.751,
+                      'longitude': 100.501,
+                    },
+                    {
+                      'id': 'police-1',
+                      'name': 'สถานีตำรวจตัวอย่าง',
+                      'type': 'police',
+                      'distanceMeters': 1300,
+                      'latitude': 13.752,
+                      'longitude': 100.503,
+                    },
+                  ]
+                : [],
           };
         }
-        final key = GlobalKey();
         await t.pumpWidget(
           MaterialApp(
             theme: kinTheme().copyWith(
-              textTheme: kinTheme().textTheme.apply(fontFamily: 'KinQa'),
+              textTheme: kinTheme().textTheme.apply(fontFamily: 'Sarabun'),
             ),
             home: RepaintBoundary(
               key: key,
@@ -184,12 +239,18 @@ void main() {
             ),
           ),
         );
+        await t.runAsync(() async {
+          await precacheImage(
+            const AssetImage('assets/brand/app-icon.png'),
+            key.currentContext!,
+          );
+        });
         await t.pumpAndSettle();
-        if (['family', 'join'].contains(scene)) {
+        if (['family', 'join', 'create'].contains(scene)) {
           await t.tap(find.text('ครอบครัว'));
           await t.pumpAndSettle();
         }
-        if (['history'].contains(scene)) {
+        if (['history', 'history-empty'].contains(scene)) {
           await t.tap(find.text('ประวัติ'));
           await t.pumpAndSettle();
         }
@@ -197,18 +258,59 @@ void main() {
           await t.tap(find.byTooltip('กล่องเหตุ'));
           await t.pumpAndSettle();
         }
-        if (['settings', 'push-denied', 'ai'].contains(scene)) {
+        if (['settings', 'push-denied'].contains(scene)) {
           await t.tap(find.text('ตั้งค่า'));
           await t.pumpAndSettle();
-          if (scene == 'ai') {
-            await t.ensureVisible(find.text('ห้องทดลอง AI'));
+        }
+        if (scene == 'form-error') {
+          await t.ensureVisible(
+            find.widgetWithText(FilledButton, 'เข้าสู่ระบบ'),
+          );
+          await t.pumpAndSettle();
+          await t.tap(find.widgetWithText(FilledButton, 'เข้าสู่ระบบ'));
+          await t.pumpAndSettle();
+        }
+        if (scene.startsWith('profile')) {
+          await t.tap(
+            find.text(scene == 'profile-member' ? 'ครอบครัว' : 'ตั้งค่า'),
+          );
+          await t.pumpAndSettle();
+          final target = scene == 'profile-member'
+              ? find.byKey(const Key('member-profile-b'))
+              : find.text('ข้อมูลส่วนตัว');
+          await t.ensureVisible(target);
+          await t.pumpAndSettle();
+          await t.tap(target);
+          await t.pumpAndSettle();
+          if (scene == 'profile-edit') {
+            await t.tap(find.text('แก้ไขข้อมูล'));
             await t.pumpAndSettle();
-            await t.tap(find.text('ห้องทดลอง AI'));
+          }
+          if (scene == 'profile-contacts') {
+            await t.ensureVisible(find.text('ผู้ติดต่อฉุกเฉิน'));
             await t.pumpAndSettle();
           }
         }
-        if (scene == 'form-error') {
-          await t.tap(find.widgetWithText(FilledButton, 'เข้าสู่ระบบ'));
+        if (scene == 'create') {
+          await t.ensureVisible(find.text('สร้างครอบครัวใหม่'));
+          await t.pumpAndSettle();
+          await t.tap(find.text('สร้างครอบครัวใหม่'));
+          await t.pumpAndSettle();
+        }
+        if (scene == 'register') {
+          await t.ensureVisible(find.text('ยังไม่มีบัญชี? สร้างบัญชีใหม่'));
+          await t.pumpAndSettle();
+          await t.tap(find.text('ยังไม่มีบัญชี? สร้างบัญชีใหม่'));
+          await t.pumpAndSettle();
+        }
+        if (scene == 'calls') {
+          await t.ensureVisible(find.text('โทรขอความช่วยเหลือ'));
+          await t.pumpAndSettle();
+          await t.tap(find.text('โทรขอความช่วยเหลือ'));
+          await t.pumpAndSettle();
+        }
+        if (scene.startsWith('nearby')) {
+          await t.tap(find.text('แผนที่'));
           await t.pumpAndSettle();
         }
         if (scene == 'preparation') {

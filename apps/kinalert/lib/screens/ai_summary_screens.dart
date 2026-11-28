@@ -8,6 +8,54 @@ extension _AiSummaryScreens on _KinAlertPageState {
   ];
   Map? get currentAi =>
       s['detail'] is Map ? s['detail']['ai'] as Map? : s['sentAi'] as Map?;
+  Map<String, String>? agencyForId(String? id) {
+    for (final agency in agencies) {
+      if (agency['id'] == id) return agency;
+    }
+    return null;
+  }
+
+  Map<String, String>? recommendedAgency(Map? analysis) {
+    if (analysis?['state'] != 'ready') return null;
+    for (final id in analysis?['suggestedAgencyIds'] as List? ?? []) {
+      final agency = agencyForId(id.toString());
+      if (agency != null) return agency;
+    }
+    return null;
+  }
+
+  Widget recommendedPhoneCard(Map<String, String> agency) => card([
+    const Icon(Icons.call, color: KinColors.green, size: 40),
+    gap(12),
+    Text(
+      agency['name']!,
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+    ),
+    gap(8),
+    Text(
+      agency['number']!,
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontSize: 52, fontWeight: FontWeight.w800),
+    ),
+    gap(14),
+    FilledButton.icon(
+      key: Key('agency-call-${agency['id']}'),
+      onPressed: () => act('call', {'id': agency['id']!}),
+      icon: const Icon(Icons.call),
+      label: Text('โทร ${agency['number']}'),
+    ),
+    gap(8),
+    const Text(
+      'หากหน้ากดโทรยังไม่เปิด แตะปุ่มโทรเพื่อเปิดบนอุปกรณ์',
+      textAlign: TextAlign.center,
+      style: TextStyle(fontSize: 12, color: KinColors.muted),
+    ),
+    TextButton(
+      onPressed: () => change(() => _callAgencyId = null),
+      child: const Text('เลือกหน่วยงานอื่น'),
+    ),
+  ]);
   Widget aiOriginalCard(String text) => card([
     const Text('ข้อความเดิม', style: TextStyle(fontWeight: FontWeight.w700)),
     gap(8),
@@ -52,6 +100,20 @@ extension _AiSummaryScreens on _KinAlertPageState {
       );
     }
     final ids = (value['suggestedAgencyIds'] as List?) ?? [];
+    final facts = value['facts'] as Map?;
+    final event = facts?['event'] as Map?;
+    final injured = facts?['injured'] as Map?;
+    final urgency = facts?['urgency'] as Map?;
+    final observations = facts?['observations'] as List? ?? [];
+    final count = injured?['count'];
+    final injuredText = count is num
+        ? '${count.toInt()} คน'
+        : injured?['description']?.toString() ?? 'ยังไม่ทราบจำนวน';
+    final urgencyText = switch (urgency?['level']) {
+      'urgent' => 'เร่งด่วน',
+      'concern' => 'มีเหตุให้กังวล',
+      _ => 'ข้อมูลยังไม่เพียงพอ',
+    };
     final names = agencies
         .where((a) => ids.contains(a['id']))
         .map((a) => a['name'])
@@ -79,9 +141,9 @@ extension _AiSummaryScreens on _KinAlertPageState {
         style: const TextStyle(fontSize: 13, color: KinColors.muted),
       ),
       gap(8),
-      const Text(
-        'ใจความที่ AI เลือกจากต้นฉบับ',
-        style: TextStyle(fontSize: 12, color: KinColors.muted),
+      Text(
+        facts == null ? 'ใจความที่ AI เลือกจากต้นฉบับ' : 'สรุปเหตุการณ์',
+        style: const TextStyle(fontSize: 12, color: KinColors.muted),
       ),
       gap(6),
       Text(
@@ -92,6 +154,40 @@ extension _AiSummaryScreens on _KinAlertPageState {
           fontWeight: FontWeight.w600,
         ),
       ),
+      gap(),
+      if (event != null) ...[
+        Text('เหตุที่เกิด: ${event['description']}'),
+        gap(10),
+      ],
+      Text('ผู้บาดเจ็บ: $injuredText', key: const Key('ai-injured-count')),
+      gap(10),
+      Text(
+        'ความเร่งด่วน: $urgencyText',
+        key: const Key('ai-urgency'),
+        style: TextStyle(
+          fontWeight: FontWeight.w700,
+          color: urgency?['level'] == 'urgent'
+              ? KinColors.red
+              : KinColors.muted,
+        ),
+      ),
+      if (urgency != null) ...[
+        gap(6),
+        Text(urgency['reason']?.toString() ?? ''),
+        if ((urgency['evidence'] ?? '').toString().isNotEmpty) ...[
+          gap(6),
+          Text(
+            'อ้างอิงความเร่งด่วน: “${urgency['evidence']}”',
+            style: const TextStyle(fontSize: 12, color: KinColors.muted),
+          ),
+        ],
+      ],
+      if (observations.isNotEmpty) ...[
+        gap(10),
+        Text(
+          'ข้อมูลที่แจ้ง: ${observations.map((o) => o['description']).join(' / ')}',
+        ),
+      ],
       gap(),
       Text('ประเภทเหตุ: ${categoryLabel(value['category'])}'),
       if ((value['requestedHelp'] ?? '').toString().isNotEmpty) ...[
@@ -138,7 +234,17 @@ extension _AiSummaryScreens on _KinAlertPageState {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: OutlinedButton(
+              key: Key('agency-call-${agency['id']}'),
               style: OutlinedButton.styleFrom(
+                backgroundColor: ids.contains(agency['id'])
+                    ? const Color(0xffedf3ff)
+                    : Colors.white,
+                side: BorderSide(
+                  color: ids.contains(agency['id'])
+                      ? KinColors.blue
+                      : const Color(0xffdedfe3),
+                  width: 1.5,
+                ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 10,

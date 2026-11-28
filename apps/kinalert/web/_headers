@@ -25,3 +25,31 @@
 
 /app-browser.js
   Cache-Control: no-cache
+
+/icons/*
+  Cache-Control: no-cache
+
+/favicon.png
+  Cache-Control: no-cache
+
+/nearby-map.html
+  Cache-Control: no-cache
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/nearby-map.js
+  Cache-Control: no-cache
+
+/nearby-map.css
+  Cache-Control: no-cache
+
+/nearby-map-page.css
+  Cache-Control: no-cache
+
+/data/nearby-thailand.json
+  Cache-Control: public, max-age=3600
+
+/data/nearby-thailand-v2.json
+  Cache-Control: public, max-age=3600
+
+/data/nearby-thailand-v3.json
+  Cache-Control: public, max-age=3600

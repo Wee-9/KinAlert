@@ -30,3 +30,18 @@ test('closed event and stale lease cannot overwrite status or newer summary resu
  const f=await setup();const r=await f.app.createIncident('bob',f.fid,event(),{aiEnabled:true});const old=await claimAnalysis(f.app,r.incidentId);assert.ok(old);f.advance(31000);const current=await claimAnalysis(f.app,r.incidentId);assert.ok(current);await finishAnalysis(f.app,old!,result);assert.equal((await f.app.detail('alice',f.fid,r.incidentId)).ai.state,'pending');
  await f.app.status('bob',f.fid,r.incidentId,'resolved');await finishAnalysis(f.app,current!,result);const d=await f.app.detail('alice',f.fid,r.incidentId);assert.equal(d.status,'resolved');assert.equal(d.revision,2);assert.equal(d.ai.state,'unavailable');
 });
+
+test('durable analysis rejects invented fact evidence before storing a ready result',async()=>{
+ const f=await setup();const r=await f.app.createIncident('bob',f.fid,event(),{aiEnabled:true});
+ const claim=await claimAnalysis(f.app,r.incidentId);assert.ok(claim);
+ await finishAnalysis(f.app,claim!,{...result,facts:{event:{description:'รถชน',evidence:'รถชน'},injured:{count:1,description:'1 คน',evidence:'มีคนเจ็บ1คน'},urgency:{level:'urgent',reason:'เลือดออก',evidence:'เลือดออก'},observations:[]}});
+ const stored=await f.app.detail('alice',f.fid,r.incidentId);assert.equal(stored.ai.state,'unavailable');assert.equal(stored.originalText,event().originalText);
+});
+
+test('durable grounded facts are stored as v4 while original and family acknowledgement are preserved',async()=>{
+ const f=await setup();const r=await f.app.createIncident('bob',f.fid,event(),{aiEnabled:true});const claim=await claimAnalysis(f.app,r.incidentId);assert.ok(claim);
+ await f.app.mark('alice',f.fid,r.incidentId,'ack');
+ const facts={event:{description:'พบรถเสีย',evidence:'พบรถเสีย'},injured:{count:null,description:'ยังไม่ทราบจำนวน',evidence:''},urgency:{level:'unknown',reason:'ข้อมูลไม่เพียงพอ',evidence:''},observations:[]};
+ await finishAnalysis(f.app,claim!,{...result,facts});
+ const stored=await f.app.detail('alice',f.fid,r.incidentId);assert.equal(stored.ai.state,'ready');assert.equal(stored.ai.version,'family-summary-v4');assert.deepEqual(stored.ai.facts,facts);assert.equal(stored.originalText,event().originalText);assert.ok(stored.acks.alice.acknowledgedAt);
+});

@@ -1,14 +1,143 @@
 {
-  "$schema":"https://json-schema.org/draft/2020-12/schema",
-  "title":"KinAlert AI analysis",
-  "type":"object",
-  "additionalProperties":false,
-  "required":["category","summary","requestedHelp","suggestedAgencyIds","uncertainty"],
-  "properties":{
-    "category":{"enum":["vehicle_issue","lost","unsafe","injury_report","other","unknown"]},
-    "summary":{"type":"string","minLength":1,"maxLength":500},
-    "requestedHelp":{"type":"string","maxLength":300},
-    "suggestedAgencyIds":{"type":"array","maxItems":3,"items":{"enum":["medical","police","fire"]}},
-    "uncertainty":{"type":"boolean"}
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KinAlert AI analysis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "category",
+    "summary",
+    "requestedHelp",
+    "suggestedAgencyIds",
+    "uncertainty"
+  ],
+  "properties": {
+    "category": {
+      "enum": [
+        "vehicle_issue",
+        "lost",
+        "unsafe",
+        "injury_report",
+        "other",
+        "unknown"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "requestedHelp": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "suggestedAgencyIds": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "enum": [
+          "medical",
+          "police",
+          "fire"
+        ]
+      }
+    },
+    "uncertainty": {
+      "type": "boolean"
+    },
+    "facts": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "description",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "injured": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "description": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "count",
+            "description",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "urgency": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "type": "string",
+              "enum": [
+                "urgent",
+                "concern",
+                "unknown"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "level",
+            "reason",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "description",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "event",
+        "injured",
+        "urgency",
+        "observations"
+      ],
+      "additionalProperties": false
+    }
   }
 }

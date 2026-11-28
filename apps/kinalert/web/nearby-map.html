@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>สถานที่ใกล้คุณ — KindAlert</title>
+  <link rel="stylesheet" href="nearby-map.css">
+  <link rel="stylesheet" href="nearby-map-page.css">
+</head>
+<body>
+  <div id="map" role="region" aria-label="แผนที่สถานที่ช่วยเหลือและจุด AED ใกล้คุณ"></div>
+  <div id="map-message" role="status" hidden></div>
+  <button id="retry-tiles" type="button" hidden>ลองโหลดแผนที่ใหม่</button>
+  <button id="recenter" type="button" title="กลับตำแหน่งของฉัน" aria-label="กลับตำแหน่งของฉัน">◎</button>
+  <script src="nearby-map.js" defer></script>
+</body>
+</html>

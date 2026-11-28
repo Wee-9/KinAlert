@@ -21,8 +21,8 @@ export async function finishAnalysis(app:FamilyService,claim:Doc,result:Doc|null
  const job=await tx.get('analysisJobs/'+claim.id);if(!job||job.state!=='pending'||job.attempts!==claim.attempts||job.leaseUntil!==claim.leaseUntil)return;
  const incident=await tx.get('families/'+job.familyId+'/incidents/'+job.incidentId);const family=await tx.get('families/'+job.familyId);
  if(!incident||incident.status!=='active'||incident.revision!==job.revision||!family?.members?.[job.senderUid]){unavailable(tx,claim.id,job,incident,'incident_changed',app.now());return;}
- const valid=validateAnalysis(result);if(!valid){unavailable(tx,claim.id,job,incident,'provider_unavailable',app.now());return;}
- incident.ai={state:'ready',...valid,model:'openai/gpt-oss-20b',version:'family-summary-v3',completedAt:app.now()};job.state='ready';job.leaseUntil=0;delete job.nextAttemptAt;
+ const valid=validateAnalysis(result,incident.originalText);if(!valid){unavailable(tx,claim.id,job,incident,'provider_unavailable',app.now());return;}
+ incident.ai={state:'ready',...valid,model:'openai/gpt-oss-20b',version:valid.facts?'family-summary-v4':'family-summary-v3',completedAt:app.now()};job.state='ready';job.leaseUntil=0;delete job.nextAttemptAt;
  tx.set('families/'+job.familyId+'/incidents/'+job.incidentId,incident);tx.set('analysisJobs/'+claim.id,job);
 });}
 export async function processAnalysis(app:FamilyService,analyze:(input:Doc)=>Promise<Doc|null>,jobId?:string){

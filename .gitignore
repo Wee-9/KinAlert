@@ -4,6 +4,7 @@
 # Local tool output
 /.tools/
 /.superpowers/
+/.playwright-cli/
 # Obsolete inherited sources and temporary design exports are not part of KinAlert.
 /resq_app/
 /web-static/
@@ -13,6 +14,8 @@
 /docs/ui/final/
 # Generated from browser/src by npm run build; CI rebuilds these bundles.
 /apps/kinalert/web/app-browser.js
+/apps/kinalert/web/nearby-map.js
+/apps/kinalert/web/nearby-map.css
 /apps/kinalert/web/firebase-messaging-sw.js
 **/node_modules/
 **/.dev.vars

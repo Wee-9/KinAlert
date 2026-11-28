@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'app_bridge.dart';
 import 'ui/kin_theme.dart';
 import 'ui/kin_widgets.dart';
+import 'screens/profile_screen.dart';
+import 'screens/nearby_screen.dart';
 part 'screens/sos_screens.dart';
 part 'screens/family_screens.dart';
 part 'screens/incident_screens.dart';
@@ -17,7 +19,7 @@ class KinAlertApp extends StatelessWidget {
   final AppBridge? bridge;
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'KinAlert',
+    title: 'KindAlert',
     debugShowCheckedModeBanner: false,
     theme: kinTheme(),
     home: KinAlertPage(bridge: bridge ?? createAppBridge()),
@@ -40,7 +42,9 @@ class _KinAlertPageState extends State<KinAlertPage> {
       report = TextEditingController();
   Map<String, dynamic> s = {};
   String last = '', localError = '', subpage = '', historyFilter = 'all';
-  String? selectedDemoId, analyzedDemoId;
+  String? _autoCallIncident, _observedSentIncident;
+  String? _callAgencyId;
+  bool _autoCallDismissed = false;
   int tab = 0, seenMessage = 0, pending = 0, emergencyPending = 0;
   bool typing = false, registration = false, showPassword = false;
   final fieldErrors = <String, String>{};
@@ -60,6 +64,7 @@ class _KinAlertPageState extends State<KinAlertPage> {
   }.contains(action);
   bool get hasPendingSos => !['idle', 'cancelled', 'active'].contains(phase);
   void showCalls() {
+    _callAgencyId = recommendedAgency(currentAi)?['id'];
     act('pauseForNavigation');
     page('calls');
   }
@@ -86,8 +91,33 @@ class _KinAlertPageState extends State<KinAlertPage> {
     if (mounted) setState(fn);
   }
 
-  void page(String value) => change(() => subpage = value);
+  void page(String value) => change(() {
+    _autoCallIncident = null;
+    _autoCallDismissed = true;
+    subpage = value;
+    if (value != 'calls') _callAgencyId = null;
+  });
+  String? profileTargetUid;
+  Future<void> openProfile([String? uid]) async {
+    profileTargetUid = uid;
+    change(() {
+      s['profile'] = null;
+      _autoCallIncident = null;
+      _autoCallDismissed = true;
+      subpage = 'profile';
+    });
+    await act(
+      uid == null || uid == home['uid'] ? 'openProfile' : 'openMemberProfile',
+      uid == null ? const {} : {'uid': uid},
+    );
+  }
+
   void navigate(int value) => change(() {
+    _autoCallIncident = null;
+    _autoCallDismissed = true;
+    if (subpage == 'profile') {
+      unawaited(widget.bridge.run('closeProfile', const {}));
+    }
     tab = value;
     subpage = '';
   });
@@ -114,8 +144,11 @@ class _KinAlertPageState extends State<KinAlertPage> {
         subpage = '';
         typing = false;
         seenMessage = 0;
-        selectedDemoId = null;
-        analyzedDemoId = null;
+        profileTargetUid = null;
+        _autoCallIncident = null;
+        _observedSentIncident = null;
+        _autoCallDismissed = true;
+        _callAgencyId = null;
         historyFilter = 'all';
         fieldErrors.clear();
         localError = '';
@@ -129,6 +162,10 @@ class _KinAlertPageState extends State<KinAlertPage> {
           (next['inviteCode'] ?? '').toString().isNotEmpty) {
         invite.text = next['inviteCode'].toString();
       }
+      updateAutomaticCalls(
+        next,
+        accountChanged: oldUid != null && oldUid != newUid,
+      );
       change(() => s = next);
       final seq = (next['foregroundMessageSequence'] as num?)?.toInt() ?? 0;
       if (seq > seenMessage) {
@@ -144,7 +181,7 @@ class _KinAlertPageState extends State<KinAlertPage> {
                 color: KinColors.red,
               ),
               content: const Text(
-                'KinAlert: มีการแจ้งเหตุหรืออัปเดตในครอบครัว',
+                'KindAlert: มีการแจ้งเหตุหรืออัปเดตในครอบครัว',
               ),
               actions: [
                 TextButton(
@@ -168,6 +205,73 @@ class _KinAlertPageState extends State<KinAlertPage> {
     }
   }
 
+  void updateAutomaticCalls(
+    Map<String, dynamic> next, {
+    required bool accountChanged,
+  }) {
+    final nextSos = next['sos'] as Map?;
+    final sent = next['sentIncident'] as Map?;
+    final nextHome = next['home'] as Map?;
+    final receipt = nextSos?['receipt'] as Map?;
+    final id = receipt?['incidentId'];
+    final familyId = (nextHome?['family'] as Map?)?['id'];
+    final ai = next['sentAi'] as Map?;
+    final current =
+        next['signedIn'] == true &&
+        !accountChanged &&
+        nextSos?['phase'] == 'active' &&
+        id is String &&
+        id.isNotEmpty &&
+        sent?['id'] == id &&
+        familyId != null &&
+        sent?['familyId'] == familyId;
+    final key = current ? '${nextHome?['uid']}/$familyId/$id' : null;
+    final inSenderPage =
+        tab == 0 &&
+        subpage.isEmpty &&
+        next['detail'] == null &&
+        next['openingIncident'] != true;
+    if (key == null || !inSenderPage) _autoCallIncident = null;
+    if (key != null && key != _observedSentIncident) {
+      _observedSentIncident = key;
+      if (inSenderPage &&
+          !_autoCallDismissed &&
+          (ai?['state'] == 'pending' ||
+              ['counting', 'submitting', 'retry'].contains(phase))) {
+        _autoCallIncident = key;
+      }
+    }
+    if (_autoCallIncident != key || key == null) return;
+    if (ai?['state'] == 'pending') return;
+    _autoCallIncident = null;
+    final agency = recommendedAgency(ai);
+    if (inSenderPage &&
+        sent?['status'] == 'active' &&
+        ai?['state'] == 'ready' &&
+        agency != null) {
+      final agencyId = agency['id']!;
+      _callAgencyId = agencyId;
+      subpage = 'calls';
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted ||
+            _autoCallDismissed ||
+            s['signedIn'] != true ||
+            s['openingIncident'] == true ||
+            subpage != 'calls' ||
+            _callAgencyId != agencyId ||
+            home['uid'] != nextHome?['uid'] ||
+            family?['id'] != familyId ||
+            (sos['receipt'] as Map?)?['incidentId'] != id ||
+            phase != 'active' ||
+            s['detail'] != null ||
+            (s['sentIncident'] as Map?)?['status'] != 'active') {
+          return;
+        }
+        unawaited(act('call', {'id': agencyId}));
+      });
+    }
+  }
+
   Future<void> act(
     String action, [
     Map<String, String> values = const {},
@@ -177,7 +281,19 @@ class _KinAlertPageState extends State<KinAlertPage> {
       fieldErrors.clear();
     });
     if (!validateInput(action, values)) return;
+    if (const [
+      'start',
+      'resetSos',
+      'openIncident',
+      'openNotification',
+      'logout',
+      'status',
+    ].contains(action)) {
+      _autoCallIncident = null;
+      _autoCallDismissed = action != 'start';
+    }
     if (action == 'start') {
+      _callAgencyId = null;
       report.clear();
       typing = values['textOnly'] == 'true';
     }
@@ -271,14 +387,21 @@ class _KinAlertPageState extends State<KinAlertPage> {
 
   Widget gap([double height = 12]) => SizedBox(height: height);
   Widget heading(String title, [String? subtitle]) => Padding(
-    padding: const EdgeInsets.only(bottom: 18),
+    padding: const EdgeInsets.only(bottom: 24),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: Theme.of(context).textTheme.headlineMedium),
         if (subtitle != null) ...[
           gap(6),
-          Text(subtitle, style: const TextStyle(color: KinColors.muted)),
+          Text(
+            subtitle,
+            style: const TextStyle(
+              color: KinColors.muted,
+              fontSize: 14,
+              height: 1.6,
+            ),
+          ),
         ],
       ],
     ),
@@ -421,11 +544,16 @@ class _KinAlertPageState extends State<KinAlertPage> {
     'TimeoutError' ||
     'api_failed' ||
     'Failed to fetch' => 'เชื่อมเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่',
-    'ai_not_configured' => 'ห้องทดลอง AI ยังไม่พร้อม เหตุจริงใช้ข้อความเดิมได้',
+    'ai_not_configured' => 'AI ยังไม่พร้อม เหตุจริงใช้ข้อความเดิมได้',
     'ai_daily_limit' => 'ครบโควต้าทดลอง AI วันนี้แล้ว',
     _ => 'ยังทำรายการไม่สำเร็จ ($e) ตรวจเครือข่ายหรือลองใหม่',
   };
   void back() {
+    _autoCallIncident = null;
+    _autoCallDismissed = true;
+    if (subpage == 'profile') {
+      unawaited(widget.bridge.run('closeProfile', const {}));
+    }
     if (subpage.isNotEmpty) {
       page('');
       return;
@@ -463,8 +591,19 @@ class _KinAlertPageState extends State<KinAlertPage> {
       content = loginScreen();
     } else if (s['detail'] is Map) {
       content = incidentScreen((s['detail'] as Map).cast<String, dynamic>());
-    } else if (subpage == 'ai') {
-      content = aiScreen();
+    } else if (subpage == 'profile') {
+      final data = (s['profile'] as Map?)?.cast<String, dynamic>();
+      content = PersonalInfoScreen(
+        key: ValueKey('profile-${data?['uid'] ?? 'loading'}'),
+        data: data,
+        currentUid: home['uid']?.toString() ?? '',
+        loading: busy,
+        onRetry: () => openProfile(profileTargetUid),
+        onSave: (profile) async {
+          await act('saveProfile', {'profile': jsonEncode(profile)});
+          return localError.isEmpty && (s['error'] ?? '').toString().isEmpty;
+        },
+      );
     } else if (subpage == 'inbox') {
       content = historyScreen(inbox: true);
     } else {
@@ -472,6 +611,12 @@ class _KinAlertPageState extends State<KinAlertPage> {
         0 => sosScreen(),
         1 => familyScreen(),
         2 => historyScreen(),
+        3 => NearbyScreen(
+          key: ValueKey('nearby-${home['uid']}'),
+          data: (s['nearby'] as Map?)?.cast<String, dynamic>() ?? {},
+          onLoad: () => act('nearbyLoad'),
+          onDirections: (id) => act('nearbyDirections', {'id': id}),
+        ),
         _ => settingsScreen(),
       };
     }
@@ -485,7 +630,13 @@ class _KinAlertPageState extends State<KinAlertPage> {
                 icon: const Icon(Icons.arrow_back),
               )
             : null,
-        title: showBack ? null : const KinBrand(),
+        title: showBack
+            ? null
+            : const FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: KinBrand(),
+              ),
         actions: [
           if (signed && !inFlow && !hasPendingSos && subpage != 'calls')
             IconButton(
@@ -499,6 +650,7 @@ class _KinAlertPageState extends State<KinAlertPage> {
               onPressed: () => act('refresh'),
               icon: const Icon(Icons.refresh),
             ),
+          const SizedBox(width: 12),
         ],
       ),
       bottomNavigationBar:
@@ -527,6 +679,11 @@ class _KinAlertPageState extends State<KinAlertPage> {
                   label: 'ประวัติ',
                 ),
                 NavigationDestination(
+                  icon: Icon(Icons.map_outlined),
+                  selectedIcon: Icon(Icons.map),
+                  label: 'แผนที่',
+                ),
+                NavigationDestination(
                   icon: Icon(Icons.settings_outlined),
                   selectedIcon: Icon(Icons.settings),
                   label: 'ตั้งค่า',
@@ -538,12 +695,13 @@ class _KinAlertPageState extends State<KinAlertPage> {
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 920),
+            constraints: const BoxConstraints(maxWidth: 800),
             child: ListView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               key: ValueKey('page-$tab-$subpage-${s['detail'] != null}'),
               padding: EdgeInsets.symmetric(
                 horizontal: MediaQuery.sizeOf(context).width > 600 ? 28 : 20,
-                vertical: 18,
+                vertical: 24,
               ),
               children: [
                 if (busy)

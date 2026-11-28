@@ -104,16 +104,23 @@ void main() {
     (t) async {
       final b = KinFixture();
       b.state['home']['family'] = null;
+      Future<void> acceptInvite() async {
+        FocusManager.instance.primaryFocus?.unfocus();
+        await t.pumpAndSettle();
+        await t.ensureVisible(find.text('ยอมรับคำเชิญ'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('ยอมรับคำเชิญ'));
+        await t.pump();
+      }
+
       await t.pumpWidget(KinAlertApp(bridge: b));
       await t.tap(find.text('ครอบครัว').last);
       await t.pumpAndSettle();
-      await t.tap(find.text('ยอมรับคำเชิญ'));
-      await t.pump();
+      await acceptInvite();
       expect(find.text('กรอกชื่อที่ให้ครอบครัวเห็น'), findsOneWidget);
       expect(b.calls, isEmpty);
       await t.enterText(find.byType(TextField).first, 'สมาชิกทดสอบ');
-      await t.tap(find.text('ยอมรับคำเชิญ'));
-      await t.pump();
+      await acceptInvite();
       expect(find.text('วางลิงก์หรือรหัสคำเชิญที่ได้รับ'), findsOneWidget);
       expect(b.calls, isEmpty);
       await t.ensureVisible(find.text('สร้างครอบครัวใหม่'));

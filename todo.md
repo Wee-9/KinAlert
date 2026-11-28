@@ -1,4 +1,220 @@
 # แผนจัดระเบียบ ResQ และเตรียม GitHub
+## งานปัจจุบัน — เพิ่มจุด AED ใกล้เคียง (2 พ.ย. 2026)
+
+เป้าหมาย/flow: เพิ่ม AED ในเมนูแผนที่เดิม → GPS ครั้งเดียว → หมุดเขียว/ตัวกรอง/ระยะเส้นตรง10กม./เปิดเส้นทาง พร้อมข้อมูลตำแหน่งและการเข้าถึงตามที่แหล่งระบุ ไม่อ้างว่ามีพร้อมใช้หรือเปิด24ชม.เมื่อไม่ทราบ
+แหล่งข้อมูล: OpenAEDMap country TH GeoJSON (OSM emergency=defibrillator) ตรวจHTTP200 มี77points; ฟรีและไม่ส่ง GPSผู้ใช้ไปหา provider นี้ ใช้ snapshot ในแอปเช่นประเภทเดิม คง v1/v2 สำหรับแอปเปิดค้าง
+ไฟล์/ระบบ: exporter AED ใหม่+tests, catalog v3, browser nearby/Leaflet, Flutter nearby+tests, docs/build/frontend Workerเดิม; ไม่เปลี่ยน API/SOS/AI รักษางาน AI ที่กำลังทำอยู่
+ตรวจรับ: AED จากข้อมูลจริงเท่านั้น, ไม่สมมติว่าทุกโรงพยาบาลมีAED, preserve access/opening-hours/description ที่มี, ไม่รวมอุปกรณ์คนละชั้นเพราะพิกัดใกล้, filter/map/list/routeตรง, v1/v2 hashเดิม, mobile/tablet+tests/build+production HTTPS ผ่าน
+
+- [ ] ทำ importer/ข้อมูล AED v3 พร้อม provenance/hash/retrieval date และ tests
+- [ ] เพิ่มประเภท AED ใน controller/แผนที่/ตัวกรอง/การ์ด/เส้นทาง พร้อม tests
+- [ ] ตรวจข้อมูลจริงและ UI รวม empty/unknown/restricted access/legacy/cancel
+- [ ] ตรวจ build/review และเผยแพร่ frontend ที่ไม่รวมงาน AI ที่ยังไม่พร้อม
+
+## งานปัจจุบัน — เพิ่มสถานีดับเพลิงในแผนที่ (2 พ.ย. 2026)
+
+เป้าหมาย: เพิ่มสถานีดับเพลิงใกล้ตำแหน่งผู้ใช้ พร้อมหมุดสีส้ม ตัวกรอง รายการระยะเส้นตรง และปุ่มเปิดเส้นทาง โดยใช้ flow เดิม
+Flow/ไฟล์: ทดสอบ RED → ขยาย `scripts/export-nearby-places.py` และ catalog v2 → browser nearby/Leaflet → Flutter nearby screen → ตรวจ real-data/UI/build → เผยแพร่เฉพาะ frontend ที่ผ่านตรวจ
+ตรวจรับ: มีข้อมูลดับเพลิงจริงทั้ง point/area, v1 เดิมยังอยู่เพื่อไม่ให้แอปเก่าที่เปิดค้างอ่านข้อมูลใหม่แล้วพัง, กรองหมุดและรายการตรงกัน, เส้นทางตรงแห่งที่เลือก, มือถือ/แท็บเล็ตไม่ล้น; ไม่เปลี่ยน SOS/API/AI และรักษางาน UI/AI ที่กำลังทำใน checkout
+
+- [x] เพิ่ม tests และรองรับสถานีดับเพลิงใน exporter/controller/catalog v2 — Python5/5, nearby15/15; catalog3831 records รวมดับเพลิง299 publication2026-11-02T01:12:34Z; v1 hashเดิม
+- [x] เพิ่ม filter/icon/หมุด/ข้อความและปุ่มเส้นทางในหน้าจอเดิม — หมุดส้ม/เปลวไฟ, จำกัด100ต่อประเภทก่อนเลือกมุมมอง100เพื่อไม่ตัดดับเพลิงทิ้ง
+- [x] ตรวจข้อมูลจริง/ชุดทดสอบ/ภาพมือถือและแท็บเล็ต/release build — staged browser49/49, Flutter39ผ่าน/optional skip1, analyze clean, buildผ่าน; reviewerไม่มี important/critical; ชุดรวมของ checkout ยังมี expected-red tests ของงานAI แยกรายชื่อใน docs/nearby-map.md
+- [x] สรุปและเผยแพร่ frontend โดยไม่รวมการเปลี่ยน AI ที่ยังไม่พร้อม — version454ef243-8372-4287-ae1f-53bb93a841fc จาก frozen frontend baseline4e74; HTTPS/hash22assetsตรง; production-origin QA พบดับเพลิงจริง/หมุด/ตัวกรอง/destinationถูก, Overpass0; ไม่ deploy API
+
+ผลส่งมอบ: เมนูสถานีดับเพลิงบน URL เดิม ใช้ข้อมูลจริงจากชุดประเทศไทย299จุด และคง catalog v1 ให้แอปเก่าที่เปิดค้าง ภาพ/หลักฐาน `.tools/qa/fire-live-phone.png`, `fire-live-tablet.png`, `fire-deployed-verification.json`, `fire-live-browser-result.log`; GPS QA เป็นพิกัดจำลองของเบราว์เซอร์ ไม่อ้างว่าผ่าน iPhoneจริง ต้องให้ผู้ใช้ปิด/เปิดแอปใหม่แล้วลอง
+
+## งานปัจจุบัน — เผยแพร่การถอดห้องทดลอง AI (2 พ.ย. 2026)
+
+เป้าหมาย: นำการ์ดและหน้าห้องทดลอง AI ออกจากเว็บจริงตามคำสั่งผู้ใช้ โดยคง AI วิเคราะห์/สรุปเหตุให้ครอบครัว
+ขอบเขต/flow: ตรวจ config และบัญชี → รัน checks/release build → เผยแพร่ frontend `resq-family-pilot` → ตรวจ HTTPS/asset hashes/ข้อความห้องทดลอง → บันทึกผล
+ไฟล์/ระบบ: `apps/kinalert/lib/kin_alert_app.dart`, `lib/screens/settings_screens.dart`, UI/visual tests และคู่มือที่แก้แล้ว; build/web, Cloudflare Worker frontend เดิม, `docs/deploy-family.md`, `todo.md`; ไม่เผยแพร่ API หรือเปลี่ยนข้อมูลผู้ใช้
+ตรวจรับ: checks/build ผ่าน, deployment สำเร็จ URL เดิม, assets บนเว็บตรง build, source/release ไม่มีหน้าห้องทดลอง และยังมีสวิตช์ AI เหตุจริง
+
+- [x] ตรวจบัญชี/config และ build ที่จะเผยแพร่ — account ตรง config, assets เฉพาะ build/web
+- [x] ตรวจ frontend และสร้าง release ใหม่ — browser 47/Flutter 38 ผ่าน, analyze clean, release build exit0; ชุดตรวจรวมพบ API tests ของงาน v4 ค้าง 5 รายการ บันทึกแยกและไม่เผยแพร่ API
+- [x] เผยแพร่ frontend ที่ URL เดิม — version `4e74a868-9506-4709-9563-f82384dc617e`
+- [x] ตรวจ HTTPS/asset hashes และการถอดห้องทดลอง — 23 assets ตรง SHA256, release ไม่มีข้อความ/ปุ่มห้องทดลอง และมี real-ai-toggle
+- [x] บันทึก version ID ผลตรวจและข้อจำกัด — `docs/deploy-family.md`, `.tools/qa/remove-ai-lab-*.log` และ verification JSON
+
+สถานะ: เผยแพร่และตรวจเว็บจริงแล้วที่ URL เดิม; ไม่ deploy API/เปลี่ยนข้อมูลผู้ใช้ ชุดตรวจรวมยังไม่ผ่านเพราะงาน incident-facts v4 แยกต่างหาก (API 46 ผ่าน/5 ไม่ผ่าน); frontend build/browser/widget tests และ production SHA256 ผ่าน งานค้างด้าน v4 อยู่ในรายการเดิมด้านล่าง; ไม่อ้างผลตรวจ iPhone จริงรอบนี้
+
+## งานใหม่ — สรุปข้อเท็จจริงและเปิดหน้าโทรจาก AI (2 พ.ย. 2026)
+
+ตรวจตามคำยืนยันล่าสุด: AIแนะนำหน่วยงานใดต้องเปิดเบอร์นั้นทุกประเภท (fire199/medical1669/police191) ไม่จำกัดตัวอย่างรถชน เป้าหมายตรวจจากAIจริง→ผลบนAPI→หน้าเบอร์และhandoff ไม่ hardcode1669 ขอบเขตเบื้องต้น tests/QA/docs; หากพบfaultจะบันทึกและแก้จุดนั้นก่อนเผยแพร่ รักษางานAEDที่กำลังทำ วิธีรับ: ทดสอบไฟไหม้/บาดเจ็บ/ทำร้ายด้วยข้อความสมมติ ไม่มีFCMหรือโทรจริง และตรวจว่าrecommendationกับหน้าที่เปิดตรงกัน
+
+- [ ] ตรวจAIจริงทั้ง3ประเภทและเพิ่มregressionให้ชัดเจน
+- [ ] ตรวจเว็บที่เผยแพร่: AIแนะนำfire→199/medical→1669/police→191 และhandoffครั้งเดียวต่อเหตุ
+- [ ] แก้/เผยแพร่เฉพาะเมื่อพบข้อบกพร่อง พร้อมบันทึกผลจริงและข้อจำกัด
+
+เผยแพร่ตามคำยืนยันผู้ใช้: API v4 และ frontendหน้าเบอร์เดียวบน Workersเดิม เป้าหมายใช้ข้อมูลจากAIเดิมและรถชนมีผู้บาดเจ็บเปิด1669จริงบนเว็บ Flow: ตรวจบัญชี/config → ตรึงrelease buildที่ผ่านตรวจเพื่อไม่รวมงานAEDที่กำลังทำ → upload/deployAPIคงsecret/vars/Cron → deployfrontend → HTTPS/hashและsynthetic live flow → อัปเดตผล ไม่โทรฉุกเฉินหรือส่งPushผู้ใช้จริง
+
+- [x] ตรวจrelease/config/accountและตรึงassetsที่ผ่านตรวจ พร้อมmanifest — บัญชีตรง config, frozen release60files; ไม่รวมcatalogAEDv3ที่กำลังทำ และคงv1/v2+fireสถานีเดิม
+- [x] เผยแพร่API v4และfrontendเดิมพร้อมversion IDs — API019da3e6-066e-4e5d-a8d1-b3d3fc69b45f rollout100%; frontend4d7db171-8185-4a0d-a66b-20870c29615c rollout100%; ใช้secret4ตัว/vars/Cronเดิม
+- [x] ตรวจเว็บจริง/hash/auth guards/AIงานสมมติ และบันทึกข้อจำกัดiPhone — HTTPS/SHA25639publicassetsตรงrelease, auth/internal3guards401; live synthetic APIสร้างเหตุ/AIv4count1+medicalfirst/ack/idempotency/revokeผ่าน5กลุ่มและล้างfixtureแล้ว; productionFlutter browserใช้bridgeจำลองเปิด1669เบอร์เดียว+handoff1ครั้งและย้อนกลับไม่ซ้ำ
+
+เผยแพร่สำเร็จที่ https://resq-family-pilot.resq-family-2b2c333a.workers.dev/ วันที่2พ.ย.2026 ตรวจproduction deployment IDsแล้ว หลักฐาน `.tools/qa/incident-deployed-assets.json`, `incident-deployed-api-live-result.json`, `incident-deployed-browser.json` และภาพ `incident-deployed-phone.png`/`incident-deployed-tablet.png`; API QAไม่ลงทะเบียนFCM/ไม่ส่งPushผู้ใช้จริง/ไม่โทรจริง เก็บquotaหนึ่งattemptตามจริง ไม่รีเซ็ตglobalusage; native iPhone/Safariยังต้องลองบนอุปกรณ์จริง หากbrowserบล็อกauto telให้แตะปุ่ม1669บนหน้าเฉพาะหน่วยงาน
+
+ติดตามแก้จากคำทักของผู้ใช้: หน้าเดิมขึ้น3หน่วยงานไม่ตรงคลิป เป้าหมายใหม่เฉพาะส่วนโทรคือ AI เลือกหน่วยงานหลัก → หน้าเบอร์นั้นโดยตรง เช่นรถชนมีคนเจ็บ→1669 → ส่งต่อหน้ากดโทรหนึ่งครั้ง; ปุ่มเบอร์เดียวเป็นfallback และปุ่มเลือกอื่นเปิดเอง ขอบเขต `kin_alert_app.dart`, `ai_summary_screens.dart`, `sos_screens.dart`, promptจัดลำดับAIเดิม, widgettests/คู่มือ ไม่เปลี่ยนschema/model/Push/GPS
+
+- [x] ทำ regression: เหตุรถชนเปิดเฉพาะ1669และhandoffครั้งเดียว; AIหลายหน่วยงานไม่เปิดหลายเบอร์; pending/ข้อมูลไม่พอ/ผลเก่าไม่โทร; manual fallback/เปลี่ยนหน่วยงาน — RED4→GREEN และเพิ่ม pending-page/race RED→GREEN
+- [x] แก้หน้าเฉพาะหน่วยงานและnative-dialer handoffพร้อมguardsเดิม — ไม่แสดง3ปุ่มในหน้าหลังส่ง, เลือกรายการแรกในAIที่ตรงทะเบียน, เปิดtelครั้งเดียวหลังตรวจบัญชี/เหตุ/การยกเลิกซ้ำ; รายการอื่นเปิดเอง
+- [x] ตรวจ Flutter/API/analyze/buildและภาพ390/768 อัปเดตผลและข้อจำกัดiPhoneก่อนส่ง — final check exit0 contracts7/API53/browser50/Flutter50, optional skip1, analyze clean, buildสำเร็จ; targeted17+capturesผ่าน; Groqข้อความรถชนจริงแบบสมมติเลือกmedical/count1 803ms; review1Important callback race แก้พร้อมtestแล้ว
+
+ผลแก้หน้าโทรล่าสุด: `.tools/qa/incident-single-phone-final-check.log`, `incident-single-phone-final-ui.log`, `incident-single-phone-provider.json`; ภาพ `incident-390-calls.png` แสดง1669เบอร์เดียว. เทสทั้งหมดใช้bridgeจำลอง ไม่เปิดสายฉุกเฉินจริง; ยังไม่deployและไม่ทดสอบnative handoffบนiPhoneจริง หากbrowserบล็อกasync telให้แตะปุ่มเบอร์เดียวได้. ข้อกำหนดใหม่แทนการเลือก3หน่วยงาน/ไม่เปิดtelจากแบบก่อนหน้า
+
+เป้าหมาย: AI ตัวเดิมสรุปว่าเกิดเหตุอะไร ผู้บาดเจ็บเท่าใด ความเร่งด่วนตามข้อความ พร้อมเปิดหน้าโทรหน่วยงานแนะนำ
+ขอบเขต/flow/ไฟล์/เกณฑ์สำเร็จ/วิธีตรวจ: `docs/superpowers/specs/2026-11-02-incident-facts-and-call-design.md`
+ข้อเสนอ: เก็บต้นฉบับ ส่งครอบครัวก่อน AI; ผลใหม่มีข้อมูลพร้อมหลักฐาน; ไม่บอกให้แสดงไม่ทราบ; หน้าโทรในแอปเด้งหนึ่งครั้งเฉพาะผู้แจ้งที่ยังอยู่หน้าหลังส่งเหตุ ผู้ใช้กดโทรเอง
+
+- [x] ผู้ใช้ยืนยัน flow แจ้งเหตุเสร็จ → สรุปข้อความ → เด้งหน้าโทร (พร้อมวิดีโออ้างอิง)
+- [x] ทำแผนและกรณีทดสอบผลมีโครงสร้าง/จำนวน/ความเร่งด่วน/หลักฐาน/ข้อมูลเก่า — API RED 5 failures → GREEN 18 targeted tests
+- [x] ปรับ API prompt/validator/schema/version โดยใช้ Groq โมเดลเดิม — API suite สุดท้าย 53/53 และ typecheck ผ่าน
+- [x] ปรับการ์ดสรุปและ flow เปิดหน้าโทร พร้อมป้องกันเด้งซ้ำ/ผลเก่า/ข้ามบัญชี — targeted widget9 ผ่าน รวม late-receipt หลังออกหน้าโทรเอง
+- [x] ตรวจ API/contract/browser/Flutter/analyze/build และ layout มือถือ/แท็บเล็ต — final check exit0: contract7/API53/browser50/Flutter48 ผ่าน, optional visual test เดิม skip1, analyze clean, release build สำเร็จ; captureเพิ่ม9ผ่านและตรวจภาพ390/768พร้อมฟอนต์/ไอคอนจริง
+- [x] อัปเดตคู่มือ ผลตรวจ งานค้าง และข้อจำกัดก่อนส่งงาน — docs/family-ai-summary.md, docs/family-ai-evaluation.md และแผน; review2Important แก้ด้วย RED→GREEN แล้ว
+
+ผลส่งมอบ: โค้ดและ build พร้อมตาม flow แจ้งเหตุ → AI สรุป → เปิดหน้าโทรหน่วยงานแนะนำ ผู้ใช้กดโทรเอง ใช้ Groq openai/gpt-oss-20b เดิม; smoke จริงข้อความสมมติ4/4ผ่าน validation หลังปรับprompt (0.60–1.08วินาที ไม่ใช่ผลความแม่นยำทางการแพทย์). ผู้ตรวจพบ2Important: suffixปฏิเสธ/คำถาม/เหตุอดีต และการยกเลิกauto-navก่อนreceipt ทั้งคู่ reproduce RED→GREEN แล้ว; เพิ่มป้องกันcount=nullแอบแสดงจำนวนคนมุงดู. หลักฐาน `.tools/qa/incident-final-check.log`, `incident-final-visual.log`, `incident-provider-smoke.json`; รายละเอียดในแผน. ยังไม่deploy/commit/push, ไม่โทรหรือส่งแจ้งเตือนจริง, ยังไม่ได้ทดสอบiPhoneจริง และยังต้องประเมินความถูกต้องเชิงความหมายเพิ่ม รักษางานเดิมด้านล่าง
+
+## งานปัจจุบัน — ตรวจข้อมูลโดยคนเดียว
+
+ผู้ใช้เลือกตรวจคนเดียวแทนข้อเสนอเดิมสองคน เป้าหมาย: กรอก reviewer_1 สี่ช่องและ status single_reviewed → validate → export/train พร้อม provenance คนเดียวตามจริง
+ขอบเขต: ML importer/trainer/tests, แบบฟอร์มสำเนาแบบย่อใน .tools และคู่มือภาษาไทย; รักษางานเมนูแผนที่ที่กำลังทำอยู่
+ตรวจรับ: single_reviewed ใช้เฉพาะ reviewer_1, ป้าย/quote/uncertainty ยังตรวจครบ; pending ถูกข้าม; dual เดิมยังทำงาน; manifest/report ระบุ protocol/count ตามจริง ไม่อ้าง agreement จากสองคน
+
+- [x] รองรับสถานะ single_reviewed และ provenance ใน importer/trainer
+- [x] ตรวจ regression คนเดียว/สองคน/ป้ายไม่ครบ
+- [x] เตรียม CSV แบบย่อและคู่มือไทยพร้อมตัวอย่าง
+- [x] บันทึกผลจริงและงานที่ยังรอคนตรวจ
+
+ผล: Python suite 29 tests ผ่าน; แบบฟอร์มใน .tools/ml-runs/2026-11-02/single-review เหลือ reviewer_1 สี่ช่อง+status/notes จำนวน144+85แถว ไม่ใส่ป้ายแทนคน; export จริงยัง0accepted/229pending. คู่มือไทย docs/kinalert-single-review-th.md. คนเดียวใช้ single_reviewed, manifest/artifact/report แสดงprotocolตามจริง; รอผู้ใช้กรอกก่อนtrain. งานเมนูแผนที่คงเนื้อหาเดิม
+
+## งานปัจจุบัน — เมนูแผนที่สถานที่ใกล้เคียง (2 พ.ย. 2026)
+
+ติดตามแก้จากภาพ iPhone 02:58: GPS/tiles ใช้ได้ แต่ไม่มีผลค้นหา; ยืนยัน upstream หลักตอบ 502 พร้อมข้อความ workers busy/queue full ไม่ใช่ GPS denied งานรอบนี้: เปรียบเทียบคำขอจริงจาก browser → เลือกเส้นทางข้อมูลที่ใช้งานได้ → test regression/fallback/cancel/cooldown → ตรวจข้อมูลสถานที่สดและ UI → build พร้อมสรุปสถานะก่อนเผยแพร่ ขอบเขตคาดว่า browser nearby controller/tests และข้อความผิดพลาดหน้า Flutter/คู่มือ; หากจำเป็นต้องเพิ่ม backend จะบันทึกขอบเขตเพิ่มก่อนลงมือ
+
+- [x] วินิจฉัยต้นเหตุจาก upstream response จริง — main POST 502 ระบุ capacity เต็ม; alternate GET timeout
+- [x] ทดสอบเส้นทางข้อมูลสำรองและเลือกวิธีแก้จากผลจริง — main/Private.coffee/mail.ru ไม่พร้อม; Geofabrik archive/range download สำเร็จ
+- [x] สร้าง catalog โรงพยาบาล/ตำรวจประเทศไทยจาก Geofabrik OSM จริงพร้อมวันที่/attribution/สคริปต์อัปเดต — 3,531 records/575,392 bytes; 1,863 hospital + 1,668 police; archive publication 1 พ.ย. 2026; Python 4 tests และ actual export ผ่าน
+- [x] แก้และตรวจ regression พร้อมผลค้นหาจริง — catalog ก่อน Overpass เมื่ออยู่ใน coverage; source-date UI, public-only cache, reset/cancel/fallback, cooldown หลัง response; browser 47/Flutter 38 ผ่าน
+- [x] สรุป build/สถานะเผยแพร่และข้อจำกัดที่ยังมี — full check exit0, build สำเร็จ; real-data release QA ปทุมธานี 25 แห่ง, Overpass 0 requests, popup/ตำรวจ7จุดตรง; reviewer ไม่พบ important/critical; docs/nearby-map.md
+- [x] เผยแพร่ frontend ที่แก้รอบนี้ — ผู้ใช้ยืนยันแล้ว; version 4dbbf7bb-33ef-4567-8029-5a8c337fe765 บน resq-family-pilot URL เดิม; HTTPS/hash 15 assets ตรง build; catalog3531 records; production-origin browser ใช้ข้อมูลจริงและ GPS จำลองปทุมธานี พบ25แห่ง/Overpass0 requests/filter/popupผ่าน; ไม่เปลี่ยน API/SOS/ML
+- [ ] ตรวจ iPhone จริงอีกครั้งหลังเผยแพร่ — ต้องให้ผู้ใช้เปิดเวอร์ชันใหม่และกดอ่านตำแหน่งจริง
+
+เป้าหมาย: เพิ่มเมนูแผนที่ตามคำอนุมัติของผู้ใช้ แสดงโรงพยาบาลและสถานีตำรวจใกล้ตำแหน่งปัจจุบัน พร้อมระยะเส้นตรงและปุ่มเปิดเส้นทาง
+ขอบเขต: Flutter PWA/browser bridge, Leaflet/OpenStreetMap/Overpass, tests และคู่มือ; ไม่เปลี่ยน SOS/API/ML; ผู้ใช้ยืนยันให้เผยแพร่ frontend รอบแก้ availability แล้ว
+Flow: เปิดเมนู → กดใช้ตำแหน่ง → อ่าน GPS ครั้งเดียว → ค้นหารัศมี 10 กม. → แสดงหมุด/รายการเรียงระยะ → กรองประเภท → เปิดเส้นทาง Google Maps
+ไฟล์: `apps/kinalert/lib/screens/nearby_screen.dart`, `lib/ui/nearby_map*.dart`, `lib/kin_alert_app.dart`, browser nearby modules/family/build/package, web map assets, tests, `docs/nearby-map.md`; แผน `docs/superpowers/plans/2026-11-02-nearby-map.md`
+ตรวจรับ: หมุด/รายการตรงกัน, กรองและระยะถูกต้อง, ลิงก์ปลายทางถูก, รองรับ GPS denied/timeout/offline/no-results, logout ล้างพิกัด, UI มือถือ/แท็บเล็ตไม่ล้น, browser/Flutter tests+analyze+release build ผ่าน
+
+- [x] ทดสอบและพัฒนาการค้นหา/normalize/เรียงระยะ/สถานะผิดพลาด/ยกเลิกงานเก่า — nearby unit 9 cases RED→GREEN รวม cooldown 406/429
+- [x] เชื่อม bridge และเมนูแผนที่พร้อมตัวกรอง/ระยะ/เส้นทาง — map UI 6 cases, bridge selected destination/logout ผ่าน
+- [x] เพิ่มแผนที่จริงพร้อมหมุด/ตำแหน่ง/attribution และ tile error — release browser โหลด OSM tiles จริง ตรวจ popup/ตัวกรอง/recenter/บังคับ tile error และ retry ผ่าน
+- [x] ตรวจชุดทดสอบและ release build พร้อม visual QA — scripts/check.ps1 exit 0: contract 7, API 43, browser 43, Flutter 37 ผ่าน/optional visual test skip 1; analyze clean; build/web สำเร็จ
+- [x] ทบทวนโค้ด อัปเดตคู่มือ ผลตรวจและข้อจำกัดก่อนส่งงาน — reviewer ไม่พบ important/critical; docs/nearby-map.md; ภาพมือถือ390×844/แท็บเล็ต768×1024 และ GPS denied ใน .tools/qa
+- [x] ยืนยันข้อมูลสถานที่จริงสำหรับประเทศไทย — ใช้ catalog จาก OSM/Geofabrik ที่มี source hashes/date; browser query สำเร็จโดยไม่พึ่ง Overpass; นอก coverage ยังอาจล้มเหลวตามบริการเดิม และไม่อ้างว่าข้อมูลเป็น live opening status
+
+สถานะล่าสุด 2 พ.ย. 2026: availability fix เผยแพร่แล้ว version4dbbf7bb-33ef-4567-8029-5a8c337fe765 และตรวจ HTTPS/hash15assets+production-origin browser ผ่าน ภาพ QA ใช้สถานที่จริงจาก catalog + GPS browser-emulated ที่พิกัดสาธารณะปทุมธานี ไม่ใช่ GPS เครื่องผู้ใช้ งานค้างคือให้ผู้ใช้ตรวจ iPhone จริงและรักษา catalog ให้ใหม่ตามคู่มือ รักษางาน brand/profile/ML ที่ยังไม่ commit; นอกประเทศไทยยังใช้ Overpass ที่อาจไม่พร้อม
+
+## งานปัจจุบัน — เพิ่มสถานการณ์ใหม่ 78 กลุ่มสำหรับผู้ตรวจ
+
+เป้าหมาย: เติมสถานการณ์สมมติใหม่อย่างน้อย 78 กลุ่มที่ไม่ซ้ำใน template เพื่อเพิ่มขนาดชุดจาก 72 เป็นอย่างน้อย 150 scenario groups
+ขอบเขต: `.tools/ml-runs/2026-11-02/human-scenario-authoring-template-v0.2.csv`, generator `ml/kinalert/prepare.py` เพื่อไม่ให้เขียนทับข้อความที่กรอกแล้ว, tests, คู่มือและ todo; ใส่เฉพาะ role/ข้อความ/รหัสสถานการณ์ ไม่เติม agency/summary/request labels ให้ผู้ตรวจ
+Flow: สำรวจ seed เดิม → ทำ test ป้องกัน template ถูก overwrite → สร้าง 78 ข้อความไทยสมมติครอบคลุมเหตุชัด/หลายหน่วยงาน/ปฏิเสธ/อดีต/สมมติ/ผู้พบเห็น/ไม่ชัด/STT → ตรวจซ้ำ/PII/ช่องป้ายว่าง → สร้าง manifest ใหม่โดยไม่เทรน
+ไฟล์/ระบบ: `ml/kinalert/prepare.py`, `ml/tests/test_reviewed_data.py` หรือ test ของ prepare, `.tools/ml-runs/2026-11-02/human-scenario-authoring-template-v0.2.csv`, `docs/kinalert-human-review-workflow.md`, `docs/ml-training-results.md`, `todo.md`; ไม่เปลี่ยน API/Groq/แอป
+ตรวจรับ: เติม 85 แถวใหม่ IDs new-001..new-085 (เกินขั้นต่ำ 7); template ทั้งหมด 228 แถว มี incident text 85 แถว/85 กลุ่มใหม่ รวม 157 กลุ่ม; ไม่มีข้อความซ้ำในตัวเองหรือกับ 72 กลุ่มเดิม; agency/summary/request/reviewer fields ว่าง, status `not_started`; prepare ซ้ำแล้วรักษาข้อมูลกรอกไว้; human-reviewed rows ยังคง 0
+
+- [x] เขียนแผนและ test สำหรับการรักษาข้อความที่ผู้ใช้กรอกเมื่อ regenerate
+- [x] ปรับ prepare.py ให้ merge/preserve scenario template เดิมและรายงานจำนวน filled/blank แท้จริง
+- [x] เติมอย่างน้อย 78 สถานการณ์สมมติที่หลากหลาย โดยไม่เติมป้ายคำตอบ
+- [x] ตรวจ uniqueness, coverage, privacy, blanks และ manifest
+- [x] รัน Python suite, อัปเดตคู่มือ/todo; ไม่เทรนจนผ่านการตรวจโดยคน
+
+ผลตรวจ 2 พ.ย. 2026: เพิ่ม 85 draft scenarios (43 self/42 witness) ใน new-001..new-085; template 228 ช่อง มีเนื้อหา 85/ว่าง 143; exact normalized text ซ้ำภายใน/กับ 72 seed เดิม = 0; agency/summary/request/reviewer labels ว่าง, status not_started, author_notes ระบุ AI-authored; manifest/report hashes sync และ prepare ซ้ำแล้วข้อความอยู่ครบ. Python suite ผ่าน 25 tests. reviewed-data export ยัง 0 human rows/372 pending; ไม่ train.
+
+## งานปัจจุบัน — ฝึกและประเมินจาก human-reviewed JSONL
+
+เป้าหมาย: ทำให้ข้อมูลที่ผ่าน importer ฝึก routing และตัวคัดใจความ/คำขอได้เป็น artifacts คนละชุด พร้อมรายงานชัดว่าเป็น human-reviewed หรือ fixture
+ขอบเขต: เพิ่ม `ml/kinalert/train_reviewed.py`, ปรับ `ml/kinalert/train.py` ให้รับ metadata/artifact prefix โดยคงผลการฝึกสังเคราะห์เดิม, tests, plan/docs; ไม่เรียก Groq ไม่ต่อ API/แอป ไม่ deploy
+Flow: โหลด JSONL → ตรวจ human provenance/group split/source spans → ตัดแถว uncertainty=unclear ออกจาก router เท่านั้น → fit routing บน train, threshold validation, test held-out; fit summary/request แยก → export artifacts/report พร้อม checksums/readiness=false
+ไฟล์/ระบบ: `ml/kinalert/train.py`, `ml/kinalert/train_reviewed.py`, `ml/kinalert/reviewed_data.py`, `ml/tests/test_reviewed_training.py`, `docs/superpowers/plans/2026-11-02-reviewed-training-plan.md`, `docs/ml-training-results.md`, `todo.md`; ไม่เปลี่ยน app/API/Groq
+ตรวจรับ: ปฏิเสธ empty dataset/provenance ผิด/group leak/span ไม่ตรง/ขาด split; unclear ไม่กลายเป็น negative route; output ชื่อ/metadata human-reviewed และแยกจาก synthetic; fixture tests ไม่ถูกใช้ใน run จริง; metrics ต่อ labelและงาน; ไม่มี readiness claim
+
+- [x] เพิ่มการตรวจ dataset JSONL และ trainer entry point แบบ fail-closed
+- [x] เพิ่มพารามิเตอร์ artifact version/provenance โดยผลทางเดิมไม่เปลี่ยน
+- [x] ทดสอบ empty/malformed/leakage/unclear filtering และชื่อ artifacts ด้วย fixture
+- [x] อัปเดต docs/ผลและทดสอบเฉพาะ Python suite ทั้งหมด
+- [ ] รันกับ dataset จริงเฉพาะเมื่อมี human-reviewed rows; จนกว่านั้นสรุปเป็น blocker ไม่ train จาก fixture
+
+สถานะ 2 พ.ย. 2026: Python suite ผ่าน 24 tests. `train_reviewed` รับเฉพาะ JSONL ที่ manifest/hash ตรง, provenance เป็น human-reviewed, split/group/span ถูกต้อง; artifacts routing/summary/request แยกชื่อและ metadata. การเรียกกับไฟล์จริงหยุดด้วย `no_human_reviewed_rows` (ตามคาด), ไม่มี output โมเดลและไม่เรียก Groq. blocker: ต้องให้ผู้ตรวจสองคนกรอก CSV ก่อนฝึกจากข้อมูลจริง.
+
+## งานปัจจุบัน — เตรียม pipeline สำหรับโมเดลจากข้อมูลที่คนตรวจ
+
+เป้าหมาย: ทำให้ข้อมูลจาก blind queue และสถานการณ์ที่ผู้ตรวจติดป้ายแล้วแปลงเป็น dataset ฝึก/ประเมินได้อย่างทำซ้ำได้ เป็นขั้นก่อนทดลองแทน Groq
+ขอบเขต: เพิ่ม importer/validator และการแบ่ง split แบบ group-level ใน `ml/kinalert/`; เพิ่มเอกสารและการทดสอบเฉพาะ pipeline; ไม่สร้าง human labels, ไม่เทรนจากป้ายสังเคราะห์เป็น human gold, ไม่ต่อ app/API และไม่ deploy
+Flow: อ่าน CSV UTF-8 → ตรวจสถานะเห็นพ้อง/ตัดสินแล้วและฟิลด์ JSON → ตรวจ agency/uncertainty/exact quote spans → รวม variants ด้วย scenario group → deterministic grouped split → เขียน JSONL/manifest/report สถิติ
+ไฟล์คาดว่าจะกระทบ: `ml/kinalert/reviewed_data.py`, `ml/tests/test_reviewed_data.py`, `ml/README.md`, `docs/kinalert-human-review-workflow.md`, `docs/ml-training-results.md`, `docs/superpowers/plans/2026-11-02-reviewed-data-pipeline.md`, `todo.md`
+ตรวจรับ: ยังไม่เริ่มแถวที่ pending/ไม่เห็นพ้อง/needs_domain_review; แถวที่ใช้ต้องผ่าน labels/quote/source/status; ไม่มี scenario group ข้าม split; รายงานแยก human-reviewed ออกจาก synthetic และบอกจำนวน excluded; ใช้ fixture เพื่อทดสอบ importer เท่านั้น ไม่เอา fixture ไป train หรือกล่าวเป็นผลมนุษย์จริง
+
+- [x] เขียนแผน implementation และกรณีทดสอบก่อนลงมือ
+- [x] เพิ่มตัวอ่าน CSV แบบ fail-closed และตรวจความเห็นพ้อง/ป้าย/quote spans
+- [x] แบ่ง train/validation/test ตาม unique scenario groups แบบ deterministic
+- [x] สร้าง exporter JSONL+manifest ที่ระบุ provenance และจำนวนแถวที่ข้าม
+- [x] ตรวจด้วย fixtures ชั่วคราวและทบทวนว่าไม่มีข้อมูล fixture ไปปะปน run จริง
+- [x] อัปเดตเอกสาร/สถานะ; รอไฟล์ที่มนุษย์กรอกจริงก่อนฝึกและตัดสินเรื่องแทน Groq
+
+ผลตรวจ 2 พฤศจิกายน 2026: `python -m unittest discover -s ml/tests -v` ผ่าน 24 tests. Importer สร้าง output จากไฟล์จริงปัจจุบันได้ 0 human-reviewed rows, 0 groups, ข้าม 372 pending/not_started rows, `replacement_ready=false`; trainer ปฏิเสธ dataset ว่าง. ข้อมูล fixture ใช้เฉพาะ tests ชั่วคราว. ยังไม่ฝึกโมเดล human/ต่อแอป/Groq. ขั้นถัดไปต้องได้ CSV ที่คนสองคนตรวจและ adjudicate แล้วจึง import → train → ตรวจ held-out metrics.
+
+## งานปัจจุบัน — เตรียม blind human review package
+
+เป้าหมาย: ให้ผู้ตรวจติดป้ายข้อมูล KinAlert ได้โดยไม่เห็นป้ายสังเคราะห์เดิม พร้อมแบบฟอร์มเปล่าเพื่อเพิ่มสถานการณ์อิสระถึง 150–300 กลุ่ม
+ขอบเขต: ml/kinalert/prepare.py, .tools/ml-runs/2026-11-02 review CSV/manifest, docs/kinalert-human-review-workflow.md และ todo.md; ไม่แก้ชุดข้อมูล/น้ำหนักที่ฝึก ไม่สร้าง human label แทนผู้ใช้ ไม่ต่อแอป/Groq
+Flow: เลือก 2 รูปแบบต่อกลุ่มเดิม → ซ่อน split/ป้าย provisional → ทำ reviewer fields ว่าง → เพิ่ม authoring template 228 rows → ตรวจ count/blank fields/links → อัปเดต manifest/report/คู่มือ
+เกณฑ์สำเร็จ: blind queue 144 rows/72 unique groups, มี/ไม่มี explicit request อย่างละหนึ่งต่อกลุ่ม; authoring template 228 IDs ไม่ซ้ำและฟิลด์ content/labels ว่าง; เอกสารระบุเติมอย่างน้อย 78 กลุ่มใหม่เพื่อถึง 150 และไม่นับ paraphrase เป็นกลุ่มใหม่
+
+- [x] สร้าง blind queue และ authoring template แบบทำซ้ำได้จาก prepare.py
+- [x] เพิ่มคู่มือการตรวจแบบสองผู้ทบทวน/การตัดสินกรณีไม่ชัด/ความเป็นส่วนตัว
+- [x] สร้างไฟล์ CSV ใน .tools และอัปเดต dataset manifest/report โดยคงโมเดลเดิม
+- [x] ตรวจจำนวน unique group, blanks, provisional-label leakage และเอกสาร/ลิงก์
+- [x] อัปเดต todo/แผนพร้อมขั้นถัดไป; ไม่รัน training ซ้ำจนกว่าจะมีป้ายจากมนุษย์
+
+ผลตรวจ 2 พฤศจิกายน 2026: blind queue 144 แถว/72 กลุ่ม ครบสองรูปแบบต่อกลุ่ม ป้าย reviewer ว่างและไม่มี split; template 228 ID ไม่ซ้ำ ทุกช่องเนื้อหา/ป้ายว่าง; manifest SHA256 ตรงกับ report และ hashes ของ CSV ตรง. ป้ายที่มนุษย์ตรวจยัง 0; ขั้นถัดไปคือส่ง blind queue ให้ผู้ตรวจสองคนและกรอกสถานการณ์ใหม่อย่างน้อย 78 เคส โดยไม่เปิด provisional reference.
+
+## งานปัจจุบัน 2 พฤศจิกายน 2026 — เตรียมข้อมูลและเริ่มเทรนโมเดลจริง
+
+ผู้ใช้อนุมัติให้ดาวน์โหลดXL-SumThai เตรียมKinAlertdatasetทั้งrouting/summary และเริ่มtrain ทำงานต่อเนื่องให้มากที่สุด เป้าหมายแทนGroqในที่สุด;ผลรอบนี้เป็นresearchprototype ไม่เปิดแทนproductionโดยไม่มีการประเมิน
+Flow: ตรวจข้อมูลXL-Sumที่มีในเครื่อง+provenance → validate/splitตามกลุ่ม → fitโมเดลrouting/summary/request → validationเลือกthreshold → heldout evaluation → export/reload/inference → รายงานข้อจำกัด
+ไฟล์/ระบบ: ml/ใหม่, docs/labelguide/modelcards/reports, .tools/datasetsสำหรับrawXL-Sumและcache, todo.md; ไม่เปลี่ยนแอปที่deployหรือดึงเหตุจริง
+ตรวจรับ: trainทำจริงและรันซ้ำได้, ไม่มีgroup/exactduplicateleakage, originalspanตรง, modelreloadตรง, รายงานsynthetic/humanreviewpendingตามจริง, แยกข้อที่ทำไม่ได้จากข้อที่ผ่าน
+สถานะเริ่มต้นที่ตรวจพบ: ไฟล์XL-Sum Thai JSONL อยู่ในเครื่องแล้ว;จำนวน train/validation/test ตรง 6616/826/826, schema และBBC Thai URLs ผ่าน, ไม่พบ ID ซ้ำ, เก็บ hash แยกไฟล์แล้ว ไม่มี tarball ต้นฉบับให้เทียบ checksum จึงระบุข้อจำกัด provenance ไว้;ใช้ CPU/NumPy ที่ติดตั้งอยู่ ไม่พยายามข้ามข้อจำกัดเครือข่าย
+
+- [x] Task1 ตรวจไฟล์XL-Sum ที่มีอยู่แบบ streaming;จำนวน/schema/source URL/ID/hash บันทึกแล้ว โดยยังไม่มี upstream tarball checksum
+- [x] Task2 สร้างและvalidateKinAlertsyntheticdatasetพร้อมsummary/requestspansและgroupedsplits;ป้ายรอคนตรวจ
+- [x] Task3 ฝึกโมเดลroutingและextractive summary/requestจริงบนCPUพร้อมvalidation/heldoutและbaseline
+- [x] Task4 export/local inference/artifact-reload smoke/report; TypeScript parity remains pending พร้อมบันทึกผลและข้อจำกัด
+
+แผนimplementation: docs/superpowers/plans/2026-11-02-local-model-training.md
+Final review: single-line speech candidate issue fixed with multi-granularity windows, top-one threshold calibration, inline/line-break metrics, and Thai combining-mark edge handling; fresh review found no critical/important issue. Still not production-ready: 0 human-reviewed examples and TypeScript parity/app integration/device QA remain pending.
+ผล 2 พฤศจิกายน 2026: XL-Sum 8268 rows ตรวจ schema/count/source/unique ID และบันทึก file SHA256; KinAlert synthetic v0.2 3456 rows/72 scenario groups with line-break/inline pairs + review queue 72 กลุ่ม; ฝึก router, family summary selector, family help selector และ XL-Sum weak selector ด้วย CPU/NumPy; artifact ทั้ง 4 โหลดผ่าน checksum และผลเลือก passage เป็น exact source substring; training-report + inference-validation + evaluation-predictions 2170 rows บันทึกไว้ใน `.tools/ml-runs/2026-11-02/`, สรุปเอกสาร `docs/ml-training-results.md`. ข้อจำกัด: human-reviewed rows 0, metrics ยังสังเคราะห์/weak labels, archive checksum ไม่ยืนยัน, ยังไม่ integrate หรือแทน Groq.
+
+## แผนเสนอ 2 พฤศจิกายน 2026 — เทรนโมเดลและนำมาใช้
+
+คำขอ: วางแผน/แนะนำขั้นตอนเทรนและนำโมเดลไปใช้ ยังไม่ใช่คำสั่งเริ่มเทรนหรือตัด Groq ออกจากระบบจริง
+เป้าหมายที่ผู้ใช้เลือกแล้ว: แทนGroqทั้งเลือกหลายหน่วยงานและสรุปให้ครอบครัวในที่สุด มีtraining/evaluationของทั้งสองงานแยกกัน ไม่ใช้Groqเป็นdependencyในruntimeปลายทาง
+ขอบเขตการทำรอบนี้: ตรวจarchitecture/ข้อจำกัดเดิม สเปกเครื่อง/แพ็กเกจแบบอ่านอย่างเดียว และเขียนแผนใน docs/model-training-roadmap.md เท่านั้น ไม่ติดตั้ง/ฝึก/ดึงเหตุจริง/แก้แอป/deploy
+Flowที่เสนอ: นิยามป้าย → pilotdataset/ตรวจคน → แยกscenario groups → train/validation → blindtest → export/parity → serverjobแยกจากreceipt → iPhone/iPadQA → rolloutมีflag
+ระบบที่คาดว่าจะกระทบเมื่อเริ่มจริง: ml/routingใหม่, APIanalysis/provider metadata/jobs, browser/Flutter/cards/contracts, tests/evaluation/docs; คงต้นฉบับ/GPS/สิทธิ์/การส่งPushและปุ่มโทรเดิม
+ตรวจรับแผน: แยกclassifierกับsummarizerชัด, ไม่อ้างtrainแล้ว, มีanti-leakage/metrics/parity/hostinggate/physicalQA และแยกค่าโมเดลจากโควต้าhosting/Groq
+
+- [x] ตรวจเครื่อง: Ryzen7 7435HS, RAMประมาณ16GB, RTX2050; Python3.12.14 bundledมีNumPy/pandas ยังไม่พบsklearn/torch/matplotlib/pytestในinterpreterนี้ ไม่รับรองGPU/CUDA/VRAM
+- [x] เขียนข้อเสนอ A: เทรนroutingก่อนและคงGroqสรุป; B: ต่อโมเดลเลือกใจความเพื่อลดการพึ่งGroq; C: fine-tuneThaiTransformerเมื่อbaselineยังไม่พอ พร้อมขั้นตอน6–8สัปดาห์และหลักฐานวิชา
+- [x] ผู้ใช้เลือกB: ต้องการแทนGroqทั้งroutingและsummaryในที่สุด ปรับแผนและown-onlyacceptanceแล้ว;ยังไม่เริ่มimplementation
+- [x] ค้นdatasetเพื่อย่นเวลา: ตรวจแหล่งผู้เผยแพร่XL-SumThai/ThaiSum/HumAID/ThaiLLM med-app พร้อมภาษา/ป้าย/สิทธิ์/ข้อจำกัด บันทึกdocs/dataset-shortlist.md;ยังไม่downloadข้อมูลเต็มหรือเทรน เสนอฐานสรุปหนึ่งแหล่ง+KinAlertpilotที่คนตรวจ ไม่อ้างว่าพบdatasetไทยตรงทั้งสองงานพร้อมใช้
+- [ ] ตรึงlabelguide/นโยบายหลายหน่วยงาน และป้ายช่วงใจความ/คำขอพร้อมเกณฑ์ประเมินแยกสองงาน
+- [ ] สร้างpilot150–300ตัวอย่างที่คนตรวจ; ขยายข้อมูล/แบ่งกลุ่มTrainValTestโดยไม่รั่ว
+- [ ] เริ่มimplementationenvironment/train/evaluate/export/parity/integrationหลังตกลงขอบเขต ยังไม่เริ่มในรอบวางแผนนี้
+
+แผน: docs/model-training-roadmap.md ข้อจำกัดCloudflareFreeCPU10ms/128MBต้องพิสูจน์ก่อนรับรองว่าใส่โมเดลในWorkerเดิมได้ ไม่เพิ่มค่าใช้จ่ายโดยอัตโนมัติ
 
 ## งานปัจจุบัน — วิเคราะห์หน่วยงานหลังนับถอยหลังพร้อมแจ้งครอบครัว
 
@@ -548,3 +764,49 @@ Flow: ครอบครัว/คำเชิญ → self/witness → เสี
 - [x] ตรวจความสม่ำเสมอของชื่อ/ไฟล์/ลิงก์ อัปเดตผลและส่งมอบ — ZIP 5 ไฟล์ผ่าน CRC/SHA256; metadata/ชื่อไฟล์/README/manifest ไม่เหลือชื่อเก่า; ข้อกำหนดครบ 12 หน้าและลิงก์ local 6 จุดผ่าน
 
 ผลส่งมอบ: output/pdf/KinAlert-UI-Final.pdf และ output/kinalert-ui-final.zip พร้อม PNG/ข้อกำหนด/prompt ใน docs/ui/kinalert-final/; ชุดชื่อเดิมเก็บเป็นประวัติ ข้อจำกัด: เป็นการเปลี่ยนชื่อในภาพและไฟล์ออกแบบ การเปลี่ยนชื่อใน source/manifest ของแอปที่เผยแพร่ยังไม่อยู่ในงานออกแบบนี้
+
+## ใช้โลโก้ครอบครัวและชื่อแสดง KindAlert ในแอปจริง — 2 พฤศจิกายน 2026
+
+คำขอ: นำโลโก้ที่ออกแบบไปใช้กับไอคอน และเปลี่ยนชื่อที่แสดงเป็น **KindAlert** ตามตัวสะกดล่าสุดของผู้ใช้
+ขอบเขต: แอปปัจจุบัน apps/kinalert (สำรวจพบย้ายจาก apps/resq แล้ว), โลโก้หัวแอป, PWA manifest/Apple title/favicon/Push title และ assets ไอคอน; เผยแพร่ frontend เดิมหลังตรวจผ่าน ไม่เปลี่ยน URL, Firebase, API, คีย์ภายใน/installation ID หรือข้อมูลสมาชิก
+Flow: เปิดเว็บ → เห็นโลโก้และชื่อใหม่ → เพิ่ม Home Screen ด้วย metadata ใหม่ → ใช้งาน SOS/ครอบครัว/Push เดิม
+ไฟล์: apps/kinalert/lib/ui/kin_widgets.dart, kin_alert_app.dart, screens/settings_screens.dart, pubspec.yaml, assets/brand/, web/index.html, manifest.json, icons/, favicon.png, _headers, browser/src/notification.mjs, test/kinalert_ui_test.dart; docs/deploy-family.md และ todo.md
+ตรวจรับ: โลโก้จาก docs/branding/kinalert/kinalert-app-icon.png ปรากฏจริง; ไอคอนขนาดตรง manifest และไม่มี alpha ใน maskable; display title ทุกจุดเป็น KindAlert; ชุด check.ps1 ผ่าน; build และ HTTPS ของ URL เดิมใช้ชื่อ/ไอคอนใหม่และไฟล์ตรง build
+
+- [x] สำรวจสถานะจริง/แผน/จุดแสดงชื่อและไอคอน; พบ source เป็น KinAlert และโลโก้หมุดเดิม ไม่มีการเปลี่ยนงาน model-training ที่ค้างอยู่
+- [x] แปลงโลโก้ต้นฉบับเป็นขนาดไอคอนมาตรฐานและเพิ่ม asset โลโก้หัวแอป — ตรวจขนาดจริง/พื้นหลังทึบ และ maskable safe area ผ่าน
+- [x] ปรับ display name/metadata/Push title และ expectation ของ test เดิม; version URL ไอคอนเพื่อไม่ใช้แคชภาพเดิม — ข้อความที่แสดงใช้ KindAlert; คง internal identifier/installation key
+- [x] รัน check.ps1 และตรวจ build/ภาพที่แสดงจริง — contracts7/API37/browser31/Flutter27, analyze, release build ผ่าน; visual captureมือถือ390/แท็บเล็ต768ผ่าน หลังให้ harness precache ภาพก่อนถ่าย รัน Flutter27ซ้ำผ่าน
+- [x] เผยแพร่ frontend ไป Worker เดิมและตรวจ metadata/ไฟล์ HTTPS — version37a192f3-62bc-4703-ac5c-2e19755b276b, rootและ15assetsHTTP200/hashตรงbuild; manifest/HTML/compiledapp/PushSWเป็นKindAlertและไอคอนno-cache; ไม่deployAPI ไม่ส่งPush/โทรจริง
+
+ข้อจำกัดที่ต้องตรวจตามจริง: metadata ของ Home Screen ที่ติดตั้งไว้แล้วอาจคงชื่อ/ไอคอนในเครื่อง ไม่ถือว่าตรวจ iPhone จริงจากการตรวจเว็บ ผู้ใช้เปลี่ยนตัวสะกดจาก KinAlert เป็น KindAlert ในงานนี้; ไม่เปลี่ยนภาพ/ZIP เก่าที่เป็นประวัติออกแบบ
+
+ผลส่งมอบ: แอปที่ URL เดิมใช้โลโก้ครอบครัวและชื่อ KindAlert แล้ว ผลตรวจ/ข้อจำกัดอยู่ docs/branding/kindalert-app-update.md; visual QA มือถือและแท็บเล็ตผ่าน assetถูกโหลดก่อนถ่าย; งาน model-training/ml และไฟล์เดิมที่ไม่เกี่ยวข้องยังคงอยู่ ไม่ commit/push ในงานเปลี่ยนแบรนด์นี้
+
+## ข้อมูลส่วนตัว/สุขภาพ และความสัมพันธ์ครอบครัว — 2 พฤศจิกายน 2026
+
+ขอบเขตที่อนุมัติ: หน้าเดียวชื่อ “ข้อมูลส่วนตัว” รวมข้อมูลทั่วไป/สุขภาพ/ผู้ติดต่อฉุกเฉิน ไม่แบ่งแท็บตามคำแก้ล่าสุด; สมาชิกในครอบครัวดูได้ตามคำตอบผู้ใช้ แต่เจ้าของข้อมูลแก้ไขเอง; เจ้าของกลุ่มกำหนดความสัมพันธ์; ป้าย “สมาชิก 2 คน” ไม่มี /5
+Flow/ไฟล์/เกณฑ์ตรวจรับ: docs/superpowers/plans/2026-11-02-profile-family-relationships.md; กระทบ API domain/http, browser bridge, Flutter screens และ tests, deploy API/frontend เดิม ไม่กระทบงาน ml ที่ทำแยกอยู่
+
+- [x] สำรวจโครงสร้างจริงและยืนยันสิทธิ์การมองเห็นข้อมูลสุขภาพกับผู้ใช้แล้ว
+- [x] API บันทึก/อ่านโปรไฟล์และความสัมพันธ์ — 6 tests ผ่าน รวมสิทธิ์/validation/ไม่คัดลอกสุขภาพเข้าเหตุหรือ Push; TypeScript ผ่าน
+- [x] เชื่อม browser state/ล้างข้อมูลและหน้าดู/แก้ไขโปรไฟล์ใน Flutter — หน้ารวมเดียว ไม่มีแท็บ; browser regression 2 เคส RED→GREEN ล้างทันทีเมื่อ logout และกัน late save
+- [x] เพิ่มทางเข้าจากตั้งค่า/ครอบครัว, owner-only relation และจำนวนสมาชิก — widget 4 tests ผ่าน รวม save/cancel/ผู้ติดต่อ/readonly/ความสัมพันธ์; ป้ายสมาชิกไม่มี /5
+- [x] ตรวจ RED→GREEN, check.ps1, layout มือถือ/แท็บเล็ต และ integration ข้อมูลสมมติ — contracts7/API43/browser43/Flutter37/analyze/build ผ่าน; visual capture390/768ผ่าน; live API6กลุ่มด้วยบัญชีสมมติ3บัญชีผ่านและล้าง fixture แล้ว
+- [x] deploy API/frontend เดิม ตรวจเว็บจริง และบันทึกผล/ข้อจำกัด — API efac841d-ece7-4035-95f3-1967eab9ecf1 rollout100%; frontend006b2917-6986-43cf-af9a-d8e412aae598; root+15assetsHTTP200/SHA256ตรงbuild คงCron/secrets
+
+ข้อกำหนดข้อมูล: ช่องว่างเป็นยังไม่ระบุ ไม่ใช่ยืนยันว่าไม่มีโรคหรือไม่แพ้ยา; แชร์เฉพาะสมาชิกปัจจุบัน ตรวจสิทธิ์ทุก request และไม่ส่งข้อมูลสุขภาพใน notification/AI
+
+ผลส่งมอบ: หน้า “ข้อมูลส่วนตัว” พร้อมใช้ที่ URL เดิม เข้าจากตั้งค่าหรือแตะสมาชิกในครอบครัว; ผลตรวจ/ข้อจำกัดใน docs/personal-info.md ไม่อ้างการทดสอบกรอกข้อมูลบน iPhone จริงแทนผู้ใช้ งานไฟล์ ml/nearby ที่มีอยู่ถูกคงไว้ ไม่มีการ commit/push ในรอบนี้
+
+## ปรับ UI ทุกหน้า — 2 พฤศจิกายน 2026
+
+เป้าหมาย/ขอบเขต/flow/ไฟล์/วิธีตรวจ: docs/superpowers/plans/2026-11-02-ui-refresh.md; ปรับหน้าตาแอป KindAlert ทุกหน้า ผ่าน shared theme/widgets และเก็บรายละเอียด screens คง Flow/สิทธิ์/API เดิม
+
+- [x] สำรวจหน้าจอจริง/สถานะ checkout และเลือกแนวขาว–แดงสะอาด ฟอนต์ไทยฝังในแอป
+- [x] ปรับ theme/fonts/shared widgets และ app shell — Sarabun400–800พร้อมOFL, สี/ฟอร์ม/ปุ่ม/nav/card/notice/avatar/pill และพื้นที่หัวแอปสม่ำเสมอ
+- [x] เก็บรายละเอียด SOS/login/family/history/profile/settings/AI/map ทุกหน้า — ภาพQAมือถือออกครบทุกflowหลัก; profileอ่านกระชับ/section icons, SOSเด่น, empty/historyและฟอร์มปรับตามชุดเดียวกัน
+- [ ] ตรวจภาพมือถือ/แท็บเล็ต ตัวอักษรใหญ่ และ regression/build ทั้งชุด
+- [ ] ตรวจ review และเผยแพร่ frontend URL เดิม พร้อมตรวจ HTTPS/hash
+
+งานค้าง: กำลังปรับระบบภาพรวมและรายละเอียดตามหน้า; จะไม่ถือว่าผ่านจากการเปลี่ยน theme จนมีภาพและผลตรวจรองรับ

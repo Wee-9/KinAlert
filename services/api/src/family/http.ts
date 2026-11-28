@@ -14,6 +14,8 @@ export async function familyHandle(request:Request,env:{ALLOWED_ORIGIN:string;RE
     const path=new URL(request.url).pathname;const method=request.method;
     if(method!=='GET')await s.app.db.transaction(async tx=>{const p='rateLimits/'+uid;const old=await tx.get(p);const bucket=Math.floor(s.app.now()/60000);const count=old?.bucket===bucket?old.count+1:1;if(count>90)fail('rate_limited',429);tx.set(p,{bucket,count});});
     if(path==='/bootstrap'&&method==='GET')return respond({...await s.app.bootstrap(uid),aiEnabled:env.REAL_AI_ENABLED==='true'&&Boolean(s.analyzeIncident)});
+    if(path==='/profile'&&method==='GET')return respond(await s.app.profile(uid));
+    if(path==='/profile'&&method==='PATCH')return respond(await s.app.saveProfile(uid,b));
     if(path==='/families'&&method==='POST')return respond(await s.app.createFamily(uid,b.name,b.displayName));
     if(path==='/invites/accept'&&method==='POST')return respond(await s.app.accept(uid,b.token,b.displayName));
     if(path==='/devices'&&method==='POST')return respond(await s.app.device(uid,b.installationId,b.registrationValue));
@@ -27,7 +29,10 @@ export async function familyHandle(request:Request,env:{ALLOWED_ORIGIN:string;RE
     if(match){const fid=id(match[1]);if(match[2]==='invites'&&method==='POST')return respond(await s.app.invite(uid,fid));
       if(match[2]==='incidents'&&method==='GET')return respond({incidents:await s.app.history(uid,fid)});
       if(match[2]==='incidents'&&method==='POST'){if(b.analysisSource==='ai')fail('real_ai_not_enabled',403);const r=await s.app.createIncident(uid,fid,b,{aiEnabled:env.REAL_AI_ENABLED==='true'&&Boolean(s.analyzeIncident)});s.waitUntil(s.dispatch());if(r.aiState==='pending'&&s.analyzeIncident)s.waitUntil(s.analyzeIncident(r.incidentId));return respond(r);}}
-    match=path.match(/^\/families\/([^/]+)\/members\/([^/]+)$/);if(match&&method==='DELETE')return respond(await s.app.removeMember(uid,id(match[1]),id(match[2])));
+    match=path.match(/^\/families\/([^/]+)\/members\/([^/]+)\/profile$/);if(match&&method==='GET')return respond(await s.app.memberProfile(uid,id(match[1]),id(match[2])));
+    match=path.match(/^\/families\/([^/]+)\/members\/([^/]+)$/);
+    if(match&&method==='DELETE')return respond(await s.app.removeMember(uid,id(match[1]),id(match[2])));
+    if(match&&method==='PATCH'){if(Object.keys(b).some(k=>k!=='relationship'))fail('invalid_relationship');return respond(await s.app.relationship(uid,id(match[1]),id(match[2]),b.relationship));}
     match=path.match(/^\/families\/([^/]+)\/incidents\/([^/]+)(?:\/(opened|ack))?$/);
     if(match){const fid=id(match[1]),iid=id(match[2]);if(!match[3]&&method==='GET')return respond(await s.app.detail(uid,fid,iid));
       if(match[3]&&method==='POST')return respond(await s.app.mark(uid,fid,iid,match[3] as 'opened'|'ack'));

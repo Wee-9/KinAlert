@@ -16,9 +16,30 @@ extension _SettingsScreens on _KinAlertPageState {
             icon: Icons.cloud_outlined,
           ),
         card([
-          Text(
-            registration ? 'สร้างบัญชี KinAlert' : 'เข้าสู่ระบบ KinAlert',
-            style: Theme.of(context).textTheme.titleLarge,
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: KinColors.blush,
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Icon(
+                  registration ? Icons.person_add_alt_1 : Icons.lock_outline,
+                  color: KinColors.red,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  registration
+                      ? 'สร้างบัญชี KindAlert'
+                      : 'เข้าสู่ระบบ KindAlert',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ],
           ),
           gap(16),
           field(email, 'อีเมล'),
@@ -77,7 +98,15 @@ extension _SettingsScreens on _KinAlertPageState {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: KinColors.muted, size: 24),
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: const Color(0xfff3f6fa),
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(icon, color: KinColors.muted, size: 21),
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -109,6 +138,19 @@ extension _SettingsScreens on _KinAlertPageState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         heading('ตั้งค่า', 'เตรียมพร้อมไว้ เพื่อแจ้งเหตุได้เร็วขึ้น'),
+        KinCard(
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.person_outline, color: KinColors.red),
+            title: const Text(
+              'ข้อมูลส่วนตัว',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: const Text('ข้อมูลติดต่อ สุขภาพ และผู้ติดต่อฉุกเฉิน'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => openProfile(),
+          ),
+        ),
         card([
           const Text(
             'ความพร้อมของอุปกรณ์',
@@ -145,7 +187,7 @@ extension _SettingsScreens on _KinAlertPageState {
           ),
           if (permission == 'denied')
             const KinNotice(
-              'เปิด Settings → Notifications → KinAlert → Allow Notifications แล้วกลับมาเปิดรับแจ้งเตือนอีกครั้ง บนเบราว์เซอร์คอมให้ตรวจสิทธิ์ของเว็บไซต์',
+              'เปิด Settings → Notifications → KindAlert → Allow Notifications แล้วกลับมาเปิดรับแจ้งเตือนอีกครั้ง บนเบราว์เซอร์คอมให้ตรวจสิทธิ์ของเว็บไซต์',
             ),
           if (s['registered'] == true && !pushEnabled)
             const Text(
@@ -235,48 +277,6 @@ extension _SettingsScreens on _KinAlertPageState {
             style: TextStyle(fontSize: 12, color: KinColors.muted),
           ),
         ]),
-        KinCard(
-          color: const Color(0xffedf3ff),
-          child: InkWell(
-            onTap: () {
-              page('ai');
-              act('demoCases');
-            },
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Row(
-                  children: [
-                    Icon(Icons.auto_awesome, color: KinColors.blue),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'ห้องทดลอง AI',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: KinColors.blue,
-                        ),
-                      ),
-                    ),
-                    Icon(Icons.chevron_right, color: KinColors.blue),
-                  ],
-                ),
-                gap(8),
-                const KinPill(
-                  'ข้อมูลสมมติเท่านั้น',
-                  color: KinColors.blue,
-                  background: Color(0xffdce8ff),
-                ),
-                gap(),
-                const Text(
-                  'ทดลองจัดประเภทและสรุปเหตุด้วย Groq จากตัวอย่างสมมติ',
-                  style: TextStyle(color: KinColors.muted, fontSize: 14),
-                ),
-              ],
-            ),
-          ),
-        ),
         card([
           const Text(
             'บัญชีและอุปกรณ์',
@@ -344,132 +344,5 @@ extension _SettingsScreens on _KinAlertPageState {
       ),
     );
     if (yes == true && mounted) await act('revokeDevice', {'id': id});
-  }
-
-  Widget aiScreen() {
-    final cases = (s['demoCases'] as List?) ?? [];
-    final selected =
-        cases.where((c) => c['id'] == selectedDemoId).firstOrNull ??
-        cases.firstOrNull;
-    final result = s['demo'] as Map?;
-    final analysis = result?['analysis'] as Map?;
-    const categories = {
-      'vehicle_issue': 'ปัญหายานพาหนะ',
-      'lost': 'หลงทาง',
-      'unsafe': 'ความไม่ปลอดภัย',
-      'injury_report': 'รายงานการบาดเจ็บ',
-      'other': 'เรื่องอื่น',
-      'unknown': 'ข้อมูลไม่เพียงพอ',
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        heading('ห้องทดลอง AI', 'ทดลองกับสถานการณ์ที่เตรียมไว้เท่านั้น'),
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: KinPill(
-            'ข้อมูลสมมติเท่านั้น',
-            color: KinColors.blue,
-            background: Color(0xffdce8ff),
-          ),
-        ),
-        gap(18),
-        const KinNotice(
-          'ห้องทดลองนี้ส่งเฉพาะตัวอย่างสมมติไปยัง Groq ผล AI อาจไม่ครบหรือคลาดเคลื่อน การสรุปเหตุที่แจ้งให้ครอบครัวเปิด/ปิดแยกได้ในตั้งค่า',
-          icon: Icons.shield_outlined,
-        ),
-        if (cases.isEmpty)
-          button(
-            'โหลดสถานการณ์สมมติ',
-            'demoCases',
-            outlined: true,
-            icon: Icons.refresh,
-          ),
-        if (cases.isNotEmpty)
-          card([
-            const Text(
-              'เลือกสถานการณ์',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-            gap(),
-            DropdownButtonFormField<String>(
-              initialValue: selected?['id']?.toString(),
-              isExpanded: true,
-              items: cases
-                  .map(
-                    (c) => DropdownMenuItem<String>(
-                      value: c['id'].toString(),
-                      child: Text(
-                        c['text'].toString(),
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
-                      ),
-                    ),
-                  )
-                  .toList(),
-              onChanged: busy
-                  ? null
-                  : (value) => change(() => selectedDemoId = value),
-            ),
-            gap(18),
-            Text(
-              selected?['text']?.toString() ?? '',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            ),
-            gap(8),
-            Text(
-              selected?['reporterRole'] == 'witness'
-                  ? 'บทบาท: ผู้พบเห็นเหตุ'
-                  : 'บทบาท: ขอความช่วยเหลือให้ตนเอง',
-              style: const TextStyle(color: KinColors.muted, fontSize: 13),
-            ),
-            gap(18),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: KinColors.blue),
-              onPressed: busy || selected == null
-                  ? null
-                  : () async {
-                      final id = selected['id'].toString();
-                      await act('demoAnalyze', {'id': id});
-                      change(() => analyzedDemoId = id);
-                    },
-              icon: const Icon(Icons.auto_awesome),
-              label: const Text('วิเคราะห์ตัวอย่าง'),
-            ),
-          ]),
-        if (result != null && analyzedDemoId == selected?['id']) ...[
-          if (analysis == null)
-            const KinNotice(
-              'AI ยังไม่มีคำตอบที่ผ่านการตรวจในเวลา ใช้ข้อความเดิมและกฎสำรองได้',
-              color: KinColors.amber,
-              background: Color(0xfffff4df),
-            )
-          else
-            card([
-              const KinPill(
-                'คำตอบจาก AI จริง',
-                color: KinColors.blue,
-                background: Color(0xffdce8ff),
-              ),
-              gap(16),
-              Text(
-                'ประเภทเหตุ: ${categories[analysis['category']] ?? analysis['category']}',
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              gap(),
-              Text(analysis['summary']?.toString() ?? ''),
-              if ((analysis['requestedHelp'] ?? '').toString().isNotEmpty) ...[
-                gap(),
-                Text('คำขอที่ AI อ่านได้: ${analysis['requestedHelp']}'),
-              ],
-              gap(),
-              const Text(
-                'ตรวจเทียบต้นฉบับเสมอ ผลนี้ไม่ได้ส่งเป็นเหตุจริง',
-                style: TextStyle(color: KinColors.muted, fontSize: 13),
-              ),
-            ]),
-        ],
-      ],
-    );
   }
 }

@@ -2,8 +2,9 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import {SosController,catalog} from '../src/sos.mjs';import {normalizePosition,pushPrerequisite} from '../src/core.mjs';
 import {PollGate} from '../src/polling.mjs';
 import {incidentRoute} from '../src/notification.mjs';
-async function fixture({holdDelete=false,holdIncident=false,failIncident=false,registered=false,search=''}={}){const source=(await readFile(new URL('../src/family.mjs',import.meta.url),'utf8')).replace(/^import .*;\s*$/gm,'');let authChange,workerMessage;let deletes=0,uuid=0;let releaseDelete,releaseIncident;const requests=[],sessions=[];class Speech{constructor(){sessions.push(this);}start(){}abort(){}stop(){}}const auth={currentUser:{uid:'alice',email:'alice@test.invalid',getIdToken:async()=> 'id-token'}};
- const sandbox={SosController,catalog,PollGate,incidentRoute,normalizePosition,pushPrerequisite,console,JSON,Date,Math,URL,URLSearchParams,Error,AbortSignal,structuredClone,Promise,Map,Set,SpeechRecognition:Speech,
+import {NearbyController,directionsUrl} from '../src/nearby.mjs';
+async function fixture({holdDelete=false,holdIncident=false,failIncident=false,registered=false,search='',nearbyOptions={}}={}){const source=(await readFile(new URL('../src/family.mjs',import.meta.url),'utf8')).replace(/^import .*;\s*$/gm,'');let authChange,workerMessage;let deletes=0,uuid=0;let releaseDelete,releaseIncident;const requests=[],sessions=[];class Speech{constructor(){sessions.push(this);}start(){}abort(){}stop(){}}const auth={currentUser:{uid:'alice',email:'alice@test.invalid',getIdToken:async()=> 'id-token'}};
+ const sandbox={NearbyController:class extends NearbyController{constructor(){super(nearbyOptions);}},directionsUrl,SosController,catalog,PollGate,incidentRoute,normalizePosition,pushPrerequisite,console,JSON,Date,Math,URL,URLSearchParams,Error,AbortSignal,structuredClone,Promise,Map,Set,SpeechRecognition:Speech,
  KINALERT_CONFIG:{firebase:{projectId:'resq-test',apiKey:'public',appId:'app'},vapidKey:'vapid',apiBaseUrl:'https://api.test'},
  navigator:{clipboard:{writeText:async()=>{}},userAgent:'iPhone',platform:'iPhone',maxTouchPoints:1,standalone:true,onLine:true,serviceWorker:{register:async()=>({}),ready:Promise.resolve(),addEventListener:(kind,callback)=>{if(kind==='message')workerMessage=callback;},controller:{postMessage(){}}}},
  location:{search,origin:'https://resq.test',assign:()=>{}},history:{replaceState(){}},isSecureContext:true,matchMedia:()=>({matches:true}),document:{visibilityState:'visible',addEventListener(){}},addEventListener(){},
@@ -14,10 +15,48 @@ async function fixture({holdDelete=false,holdIncident=false,failIncident=false,r
  getMessaging:()=>({}),isSupported:async()=>true,onMessage(){},getToken:async()=> 'secret-fcm',deleteToken:async()=>{deletes++;},
  fetch:async(url,opt)=>{requests.push({url,opt});if(holdDelete&&opt.method==='DELETE')await new Promise(r=>releaseDelete=r);if(holdIncident&&opt.method==='GET'&&url.includes('/incidents/'))await new Promise(r=>releaseIncident=r);if(failIncident&&opt.method==='POST'&&url.endsWith('/incidents'))throw Error('response_lost');const payload=url.endsWith('/bootstrap')?{uid:auth.currentUser?.uid,aiEnabled:true,family:{id:'family-id',name:'บ้าน',ownerUid:'alice',members:[]},devices:registered?[{installationId:'installation-123',updatedAt:1000}]:[]}:url.endsWith('/incidents')?(opt.method==='POST'?{incidentId:'created',aiState:'pending'}:{incidents:[]}):url.endsWith('/invites')?{token:'test-invite',expiresAt:12345}:url.endsWith('/incidents/created')?{id:'created',ai:{state:'ready',summary:'สรุปตัวอย่าง',suggestedAgencyIds:[]}}:{};return {ok:true,json:async()=>payload};},
  };vm.runInNewContext(source,sandbox);await new Promise(setImmediate);return {api:sandbox.kinAlert,sandbox,requests,auth,sessions,switchUser:async uid=>{auth.currentUser=uid?{uid,email:uid+'@test.invalid',getIdToken:async()=> 'id-token'}:null;authChange(auth.currentUser);await new Promise(setImmediate);},deletes:()=>deletes,release:()=>releaseDelete?.(),releaseIncident:()=>releaseIncident?.(),message:async data=>{workerMessage({data,source:{postMessage(){}}});await new Promise(setImmediate);}};}
+
+test('agency IDs open their own registered phone numbers for fire, medical and police',async()=>{
+ const f=await fixture();const opened=[];f.sandbox.location.assign=url=>opened.push(url);
+ for(const id of ['fire','medical','police'])await f.api.run('call',JSON.stringify({id}));
+ assert.deepEqual(opened,['tel:199','tel:1669','tel:191']);
+ await f.api.run('call',JSON.stringify({id:'not-in-catalog'}));assert.equal(opened.length,3);
+});
+test('personal profile is cleared as soon as logout starts even while device revocation waits',async()=>{
+ const f=await fixture({holdDelete:true});const original=f.sandbox.fetch;
+ f.sandbox.fetch=async(url,opt)=>url.endsWith('/profile')?{ok:true,json:async()=>({uid:'alice',profile:{drugAllergies:'synthetic-health'}})}:original(url,opt);
+ await f.api.run('openProfile');assert.equal(JSON.parse(f.api.snapshot()).profile.profile.drugAllergies,'synthetic-health');
+ const logout=f.api.run('logout');await new Promise(setImmediate);
+ try{assert.equal(JSON.parse(f.api.snapshot()).profile,null);}finally{f.release();await logout;}
+});
+test('a late personal-profile save cannot restore private health data during logout',async()=>{
+ const f=await fixture({holdDelete:true});const original=f.sandbox.fetch;let finishSave;
+ f.sandbox.fetch=async(url,opt)=>{if(url.endsWith('/profile'))return new Promise(resolve=>{finishSave=()=>resolve({ok:true,json:async()=>({uid:'alice',profile:{medicalConditions:'synthetic-private'}})});});return original(url,opt);};
+ const save=f.api.run('saveProfile',JSON.stringify({profile:JSON.stringify({medicalConditions:'synthetic-private'})}));await new Promise(setImmediate);
+ const logout=f.api.run('logout');await new Promise(setImmediate);finishSave();await save;
+ try{assert.equal(JSON.parse(f.api.snapshot()).profile,null);}finally{f.release();await logout;}
+});
+test('nearby bridge keeps GPS out of SOS, routes only known places and clears before logout revocation',async()=>{
+ const f=await fixture({holdDelete:true,nearbyOptions:{locate:async()=>({latitude:13.75,longitude:100.5,accuracyMeters:10}),fetcher:async()=>Response.json({elements:[{type:'node',id:1,lat:13.751,lon:100.5,tags:{amenity:'hospital',name:'Hospital'}}]})}});
+ const opened=[];f.sandbox.open=(...args)=>opened.push(args);
+ await f.api.run('nearbyLoad');let s=JSON.parse(f.api.snapshot());assert.equal(s.nearby.status,'ready');assert.equal(s.sos.location,undefined);assert.equal(s.gpsTestPassed,false);
+ await f.api.run('nearbyDirections',JSON.stringify({id:'node/1'}));assert.equal(opened.length,1);assert.equal(new URL(opened[0][0]).searchParams.get('destination'),'13.751,100.5');
+ await f.api.run('nearbyDirections',JSON.stringify({id:'unknown'}));assert.equal(opened.length,1);
+ const logout=f.api.run('logout');await new Promise(setImmediate);s=JSON.parse(f.api.snapshot());assert.equal(s.nearby.location,null);assert.equal(s.nearby.status,'idle');f.release();await logout;
+ await f.api.run('nearbyLoad');assert.equal(JSON.parse(f.api.snapshot()).nearby.status,'idle');
+});
+
 test('AI consent is frozen at send only, result comes from server detail and opt-out is per account',async()=>{
  const f=await fixture();assert.equal(JSON.parse(f.api.snapshot()).realAiEnabled,true);await f.api.run('start',JSON.stringify({role:'witness',textOnly:'true'}));await f.api.run('finish',JSON.stringify({text:'พบคนล้ม'}));assert.equal(f.requests.filter(r=>r.opt.method==='POST').length,0);
  await f.api.run('sendNow');const post=f.requests.find(r=>r.opt.method==='POST'&&r.url.endsWith('/incidents'));assert.equal(JSON.parse(post.opt.body).aiConsentVersion,'2026-11-01-v1');assert.ok(!f.requests.some(r=>r.url.includes('/ai/')));await f.api.run('refresh');assert.equal(JSON.parse(f.api.snapshot()).sentAi.summary,'สรุปตัวอย่าง');
  await f.api.run('resetSos');await f.api.run('setRealAi',JSON.stringify({enabled:'false'}));assert.equal(JSON.parse(f.api.snapshot()).realAiEnabled,false);await f.switchUser('bob');assert.equal(JSON.parse(f.api.snapshot()).realAiEnabled,true);assert.equal(JSON.parse(f.api.snapshot()).sentAi,null);await f.switchUser('alice');assert.equal(JSON.parse(f.api.snapshot()).realAiEnabled,false);
+});
+
+test('sender AI polling exposes terminal incident status so a closed incident cannot auto-open calls',async()=>{
+ const f=await fixture();const original=f.sandbox.fetch;
+ f.sandbox.fetch=async(url,opt)=>url.endsWith('/incidents/created')?{ok:true,json:async()=>({id:'created',status:'resolved',ai:{state:'ready',summary:'สรุป',suggestedAgencyIds:['medical']}})}:original(url,opt);
+ await f.api.run('start',JSON.stringify({role:'witness',textOnly:'true'}));await f.api.run('finish',JSON.stringify({text:'พบคนเจ็บ'}));await f.api.run('sendNow');await f.api.run('refresh');
+ const state=JSON.parse(f.api.snapshot());assert.equal(state.sentIncident.status,'resolved');assert.equal(state.sentAi.state,'ready');
 });
 test('readiness distinguishes server registration from current OS permission without requesting it',async()=>{
  const f=await fixture({registered:true});let prompts=0;f.sandbox.Notification.requestPermission=async()=>{prompts++;return 'denied';};f.sandbox.Notification.permission='denied';

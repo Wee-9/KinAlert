@@ -12,7 +12,7 @@ test('real prompt maps explicit event facts to multiple agencies without requiri
 
 test('real summary forwards only original text and authoritative role and requires quoted requested help',async()=>{
  let calls=0;const original='พบรถเสีย ช่วยมารับหน่อย';
- const fake=async(_url:any,options:any)=>{calls++;const b=JSON.parse(options.body);assert.deepEqual(JSON.parse(b.messages[1].content),{reporterRole:'witness',incident:original});return Response.json({choices:[{message:{content:JSON.stringify({category:'vehicle_issue',summary:'พบรถเสีย',requestedHelp:'ช่วยมารับหน่อย',suggestedAgencyIds:[],uncertainty:true})}}]});};
+ const fake=async(_url:any,options:any)=>{calls++;const b=JSON.parse(options.body);assert.deepEqual(JSON.parse(b.messages[1].content),{reporterRole:'witness',incident:original});return Response.json({choices:[{message:{content:JSON.stringify({category:'vehicle_issue',summary:'พบรถเสีย',requestedHelp:'ช่วยมารับหน่อย',suggestedAgencyIds:[],uncertainty:true,facts:{event:{description:'พบรถเสีย',evidence:'พบรถเสีย'},injured:{count:null,description:'ยังไม่ทราบจำนวน',evidence:''},urgency:{level:'unknown',reason:'ข้อมูลไม่เพียงพอ',evidence:''},observations:[]}})}}]});};
  await assert.rejects(analyzeReal({text:original,reporterRole:'witness',location:'private'},'key',fake),/real_payload_forbidden/);
  await assert.rejects(analyzeReal({text:'',reporterRole:'self'},'key',fake),/invalid_text/);
  const r=await analyzeReal({text:original,reporterRole:'witness'},'key',fake);assert.equal(r?.requestedHelp,'ช่วยมารับหน่อย');assert.equal(calls,1);

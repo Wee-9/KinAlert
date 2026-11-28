@@ -5,6 +5,8 @@ import {normalizePosition,pushPrerequisite} from './core.mjs';
 import {SosController,catalog} from './sos.mjs';
 import {PollGate} from './polling.mjs';
 import {incidentRoute} from './notification.mjs';
+import {NearbyController,directionsUrl} from './nearby.mjs';
+const nearby=new NearbyController();
 const config=globalThis.KINALERT_CONFIG??globalThis.RESQ_PILOT_CONFIG??{};
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -12,6 +14,8 @@ const Speech=globalThis.SpeechRecognition??globalThis.webkitSpeechRecognition;
 const state={version:'1.3.0',configured:false,secure:isSecureContext,standalone,signedIn:false,registered:false,home:null,detail:null,incidents:[],invite:null,error:'',notice:'',speechText:'',speechStatus:'',speechTestPassed:false,gpsTestPassed:false,lastSyncedAt:0,gpsStatus:'ยังไม่มีตำแหน่ง',pushStatus:'ยังไม่ได้เปิดรับแจ้งเตือน',foregroundMessageSequence:0,notification:null,online:navigator.onLine,catalog,demo:null,demoCases:[],realAiEnabled:false,sentAi:null,sentIncident:null};
 let auth,messaging,recognition,speechTimer,generation=0,detailGeneration=0,refreshing=false,lastHomeRefresh=0,currentUid=null,loggingOut=false;
 const poll=new PollGate();
+state.profile=null;
+let profileGeneration=0;
 let installationId;try{installationId=localStorage.getItem('resq-family-installation')||crypto.randomUUID();localStorage.setItem('resq-family-installation',installationId);}catch{installationId=crypto.randomUUID();}
 let pendingLink=new URLSearchParams(location.search);let pendingIncident=pendingLink.get('incident');let pendingFamily=pendingLink.get('family');state.inviteCode=pendingLink.get('invite')??'';
 async function api(path,body,method=body?'POST':'GET'){
@@ -34,11 +38,12 @@ function speech(testOnly=false){if(!Speech){state.speechStatus='เบราว�
 }
 async function refresh(force=false){if(!auth?.currentUser||refreshing||loggingOut||!poll.begin(Date.now(),state.online!==false,force))return;refreshing=true;const gen=generation;
  try{let home=state.home;if(force||!home||Date.now()-lastHomeRefresh>=30000){home=await api('/bootstrap');if(gen!==generation)return;state.home=home;state.registered=home.devices.some(d=>d.installationId===installationId);lastHomeRefresh=Date.now();state.lastSyncedAt=lastHomeRefresh;}
+  if(state.profile&&state.profile.uid!==home.uid&&!home.family?.members?.some(m=>m.uid===state.profile.uid)){profileGeneration++;state.profile=null;}
   poll.success(Date.now(),state.detail?5000:30000);
   if(!home.family){state.incidents=[];state.detail=null;state.sentAi=null;state.sentIncident=null;return;}
   const sent=state.sentIncident;
   if(sent&&sos.state.phase==='active'&&sent.requestId===sos.frozen?.requestId&&!state.detail&&!pendingIncident&&state.sentAi?.state==='pending'){
-   const detail=await api('/families/'+sent.familyId+'/incidents/'+sent.id);if(gen!==generation||state.sentIncident!==sent||sent.requestId!==sos.frozen?.requestId)return;state.sentAi=detail.ai??{state:'unavailable'};poll.success(Date.now(),state.sentAi.state==='pending'?2000:30000);return;
+   const detail=await api('/families/'+sent.familyId+'/incidents/'+sent.id);if(gen!==generation||state.sentIncident!==sent||sent.requestId!==sos.frozen?.requestId)return;sent.status=detail.status??'unknown';state.sentAi=detail.ai??{state:'unavailable'};poll.success(Date.now(),state.sentAi.state==='pending'?2000:30000);return;
   }
   if(pendingIncident&&pendingFamily){const iid=pendingIncident,fid=pendingFamily;pendingIncident=null;pendingFamily=null;await openIncident(fid,iid);}
   else if(state.detail){const routeGen=detailGeneration;const iid=state.detail.id;try{const detail=await api('/families/'+home.family.id+'/incidents/'+iid);if(routeGen===detailGeneration&&state.detail?.id===iid)state.detail=detail;}catch(e){if(gen===generation&&routeGen===detailGeneration)state.detail=null;throw e;}}
@@ -55,15 +60,29 @@ async function push(){const supported='Notification'in globalThis&&'serviceWorke
  const gen=generation;const serviceWorkerRegistration=await navigator.serviceWorker.register('/firebase-messaging-sw.js',{scope:'/'});await navigator.serviceWorker.ready;
  const token=await getToken(messaging,{vapidKey:config.vapidKey,serviceWorkerRegistration});if(!token||gen!==generation)throw Error('session_changed');
  await api('/devices',{installationId,registrationValue:token});state.registered=true;state.pushStatus='ลงทะเบียนรับแจ้งเตือนกับเซิร์ฟเวอร์แล้ว';await refresh(true);}
-function clearPrivate(){stopSpeech();sos.reset();detailGeneration++;state.openingIncident=false;state.home=null;state.detail=null;state.incidents=[];state.invite=null;state.inviteCode='';state.demo=null;state.demoCases=[];state.realAiEnabled=false;state.sentAi=null;state.sentIncident=null;state.notification=null;state.foregroundMessageSequence=0;state.speechText='';state.speechStatus='';state.speechTestPassed=false;state.gpsTestPassed=false;state.lastSyncedAt=0;state.gpsStatus='ยังไม่มีตำแหน่ง';state.pushStatus='ยังไม่ได้เปิดรับแจ้งเตือน';state.registered=false;state.error='';state.notice='';refreshing=false;lastHomeRefresh=0;poll.reset();}
-globalThis.kinAlert={snapshot:()=>JSON.stringify({...state,notificationPermission:globalThis.Notification?.permission??'unsupported',pushSupported:'Notification'in globalThis&&'serviceWorker'in navigator&&'PushManager'in globalThis,isIos:ios,speechSupported:Boolean(Speech),currentInstallationId:installationId,sos:sos.state}),run:async(action,json='{}')=>{
+function clearPrivate(){state.profile=null;profileGeneration++;nearby.reset();stopSpeech();sos.reset();detailGeneration++;state.openingIncident=false;state.home=null;state.detail=null;state.incidents=[];state.invite=null;state.inviteCode='';state.demo=null;state.demoCases=[];state.realAiEnabled=false;state.sentAi=null;state.sentIncident=null;state.notification=null;state.foregroundMessageSequence=0;state.speechText='';state.speechStatus='';state.speechTestPassed=false;state.gpsTestPassed=false;state.lastSyncedAt=0;state.gpsStatus='ยังไม่มีตำแหน่ง';state.pushStatus='ยังไม่ได้เปิดรับแจ้งเตือน';state.registered=false;state.error='';state.notice='';refreshing=false;lastHomeRefresh=0;poll.reset();}
+async function openProfile(target){
+ if(loggingOut)throw Error('session_changed');
+ const request=++profileGeneration;state.profile=null;
+ const own=!target||target===auth?.currentUser?.uid;
+ const familyId=state.home?.family?.id;
+ if(!own&&!familyId)throw Error('family_required');
+ const result=await api(own?'/profile':'/families/'+familyId+'/members/'+encodeURIComponent(target)+'/profile');
+ if(!loggingOut&&request===profileGeneration&&(own||state.home?.family?.id===familyId))state.profile=result;
+}
+globalThis.kinAlert={snapshot:()=>JSON.stringify({...state,nearby:nearby.state,notificationPermission:globalThis.Notification?.permission??'unsupported',pushSupported:'Notification'in globalThis&&'serviceWorker'in navigator&&'PushManager'in globalThis,isIos:ios,speechSupported:Boolean(Speech),currentInstallationId:installationId,sos:sos.state}),run:async(action,json='{}')=>{
  try{const d=JSON.parse(json);state.error='';state.notice='';
   if(action==='dismissFeedback')return;
+  if(action==='openProfile'){await openProfile();return;}
+  if(action==='openMemberProfile'){await openProfile(d.uid);return;}
+  if(action==='closeProfile'){profileGeneration++;state.profile=null;return;}
+  if(action==='saveProfile'){if(loggingOut)throw Error('session_changed');const request=++profileGeneration;const result=await api('/profile',JSON.parse(d.profile),'PATCH');if(!loggingOut&&request===profileGeneration){state.profile=result;state.notice='บันทึกข้อมูลส่วนตัวแล้ว';}return;}
+  if(action==='setRelationship'){await api('/families/'+state.home.family.id+'/members/'+encodeURIComponent(d.uid),{relationship:d.relationship},'PATCH');await refresh(true);state.notice='บันทึกความสัมพันธ์แล้ว';return;}
   if(action==='login')await signInWithEmailAndPassword(auth,d.email,d.password);
   else if(action==='register')await createUserWithEmailAndPassword(auth,d.email,d.password);
   else if(action==='resetPassword'){await sendPasswordResetEmail(auth,d.email);state.notice='หากมีบัญชี ระบบจะส่งอีเมลสำหรับตั้งรหัสผ่านใหม่';}
   else if(action==='logout'){
-   loggingOut=true;stopSpeech();sos.reset();let pending=false;try{await api('/devices/'+installationId,null,'DELETE');}catch{pending=true;}try{if(messaging)await deleteToken(messaging);}catch{pending=true;}
+   loggingOut=true;state.profile=null;profileGeneration++;nearby.reset();stopSpeech();sos.reset();let pending=false;try{await api('/devices/'+installationId,null,'DELETE');}catch{pending=true;}try{if(messaging)await deleteToken(messaging);}catch{pending=true;}
    generation++;clearPrivate();await signOut(auth);loggingOut=false;state.notice=pending?'ออกจากระบบแล้ว แต่เพิกถอนอุปกรณ์ไม่ครบ ตรวจเครือข่ายก่อนเปลี่ยนผู้ใช้':'ออกจากระบบและเพิกถอนอุปกรณ์แล้ว';
   }
   else if(action==='createFamily'){await api('/families',{name:d.name,displayName:d.displayName});await refresh(true);}
@@ -94,6 +113,8 @@ globalThis.kinAlert={snapshot:()=>JSON.stringify({...state,notificationPermissio
   else if(action==='status'){await api('/families/'+state.home.family.id+'/incidents/'+state.detail.id,{status:d.status},'PATCH');await refresh(true);}
   else if(action==='call'){const agency=catalog.find(a=>a.id===d.id);if(!agency)throw Error('invalid_agency');location.assign('tel:'+agency.number);}
   else if(action==='map'){const l=state.detail?.location;if(l)location.assign('https://maps.apple.com/?ll='+l.latitude+','+l.longitude+'&q='+encodeURIComponent('ตำแหน่งที่แจ้งเหตุ'));}
+  else if(action==='nearbyLoad'){if(!auth?.currentUser||loggingOut)throw Error('not_signed_in');await nearby.load();}
+  else if(action==='nearbyDirections'){if(!auth?.currentUser||loggingOut)throw Error('not_signed_in');const place=nearby.state.places.find(p=>p.id===d.id);if(!place)throw Error('invalid_nearby_place');globalThis.open(directionsUrl(place),'_blank','noopener');}
   else if(action==='demoCases'){const r=await api('/ai/cases');state.demoCases=r.cases;}
   else if(action==='demoAnalyze'){state.demo=null;state.demo=await api('/ai/analyze',{mode:'cloud_demo',caseId:d.id});}
  }catch(e){state.error=String(e.code||e.message||'failed').slice(0,120);}

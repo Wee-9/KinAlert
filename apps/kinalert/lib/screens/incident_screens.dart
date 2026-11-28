@@ -37,7 +37,21 @@ extension _IncidentScreens on _KinAlertPageState {
         ),
         if (rows.isEmpty)
           card([
-            const Icon(Icons.inbox_outlined, size: 48, color: KinColors.muted),
+            Center(
+              child: Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: const Color(0xfff2f5fa),
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: const Icon(
+                  Icons.inbox_outlined,
+                  size: 34,
+                  color: KinColors.muted,
+                ),
+              ),
+            ),
             gap(),
             const Text(
               'ยังไม่มีเหตุในหมวดนี้',

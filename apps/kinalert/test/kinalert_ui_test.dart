@@ -172,7 +172,7 @@ void main() {
     (t) async {
       final b = KinFixture();
       await t.pumpWidget(KinAlertApp(bridge: b));
-      expect(find.text('KinAlert', findRichText: true), findsOneWidget);
+      expect(find.text('KindAlert', findRichText: true), findsOneWidget);
       expect(find.text('เมื่อเกิดเหตุ\nให้ครอบครัวรับรู้'), findsOneWidget);
       expect(find.text('บ้านทดสอบ'), findsOneWidget);
       expect(find.text('ผู้รับ 1 คน'), findsOneWidget);
@@ -194,7 +194,7 @@ void main() {
     expect(find.text('เหตุที่ยกเลิก'), findsNothing);
     expect(find.text('รถเสีย'), findsNothing);
   });
-  testWidgets('AI lab is a separate view reached from readiness settings', (
+  testWidgets('settings keeps family AI controls without the AI lab', (
     t,
   ) async {
     final b = KinFixture();
@@ -202,15 +202,16 @@ void main() {
     await t.tap(find.text('ตั้งค่า'));
     await t.pumpAndSettle();
     await t.scrollUntilVisible(
-      find.text('ห้องทดลอง AI'),
+      find.text('บัญชีและอุปกรณ์'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
     await t.pumpAndSettle();
-    await t.tap(find.text('ห้องทดลอง AI'));
-    await t.pumpAndSettle();
-    expect(find.text('ข้อมูลสมมติเท่านั้น'), findsOneWidget);
-    expect(b.calls.any((c) => c.startsWith('demoCases:')), isTrue);
+    expect(find.text('ห้องทดลอง AI'), findsNothing);
+    expect(find.text('ข้อมูลสมมติเท่านั้น'), findsNothing);
+    expect(find.byKey(const Key('real-ai-toggle')), findsOneWidget);
+    expect(b.calls.any((c) => c.startsWith('demoCases:')), isFalse);
+    expect(t.takeException(), isNull);
   });
   for (final size in [const Size(390, 844), const Size(768, 1024)]) {
     testWidgets('responsive states render without overflow at $size', (

@@ -8,17 +8,21 @@ class KinBrand extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      const SizedBox(
-        width: 29,
-        height: 35,
-        child: CustomPaint(painter: KinMark()),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.asset(
+          'assets/brand/app-icon.png',
+          width: 36,
+          height: 36,
+          excludeFromSemantics: true,
+        ),
       ),
-      const SizedBox(width: 7),
+      const SizedBox(width: 9),
       Text.rich(
         const TextSpan(
           children: [
             TextSpan(
-              text: 'Kin',
+              text: 'Kind',
               style: TextStyle(color: KinColors.ink),
             ),
             TextSpan(
@@ -29,52 +33,14 @@ class KinBrand extends StatelessWidget {
         ),
         style: const TextStyle(
           fontSize: 25,
-          fontWeight: FontWeight.w900,
-          letterSpacing: -.9,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -.8,
         ),
-        semanticsLabel: 'KinAlert',
+        semanticsLabel: 'KindAlert',
         textScaler: TextScaler.noScaling,
       ),
     ],
   );
-}
-
-class KinMark extends CustomPainter {
-  const KinMark();
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width / 40, size.height / 48);
-    final paint = Paint()
-      ..color = KinColors.red
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.4
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(
-      Path()
-        ..moveTo(20, 45)
-        ..cubicTo(14, 35, 3, 27, 3, 19)
-        ..cubicTo(3, -2, 37, -2, 37, 19)
-        ..cubicTo(37, 27, 26, 35, 20, 45),
-      paint,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(8, 21)
-        ..lineTo(14, 21)
-        ..lineTo(17, 14)
-        ..lineTo(21, 29)
-        ..lineTo(25, 19)
-        ..lineTo(29, 21)
-        ..lineTo(33, 21),
-      paint..strokeWidth = 2.4,
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class KinCard extends StatelessWidget {
@@ -82,7 +48,7 @@ class KinCard extends StatelessWidget {
     super.key,
     required this.child,
     this.color = Colors.white,
-    this.padding = 18,
+    this.padding = 20,
   });
   final Widget child;
   final Color color;
@@ -90,14 +56,29 @@ class KinCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    margin: const EdgeInsets.only(bottom: 14),
-    padding: EdgeInsets.all(padding),
+    margin: const EdgeInsets.only(bottom: 16),
     decoration: BoxDecoration(
       color: color,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: color == Colors.white ? KinColors.line : color),
+      borderRadius: BorderRadius.circular(24),
+      boxShadow: color == Colors.white
+          ? [
+              BoxShadow(
+                color: KinColors.ink.withValues(alpha: .025),
+                blurRadius: 20,
+                offset: const Offset(0, 6),
+              ),
+            ]
+          : null,
     ),
-    child: child,
+    child: Material(
+      color: color,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: color == Colors.white ? KinColors.line : color),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(padding: EdgeInsets.all(padding), child: child),
+    ),
   );
 }
 
@@ -115,21 +96,35 @@ class KinNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    padding: const EdgeInsets.all(13),
+    padding: const EdgeInsets.all(14),
     margin: const EdgeInsets.only(bottom: 12),
     decoration: BoxDecoration(
       color: background,
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.circular(17),
+      border: Border.all(color: color.withValues(alpha: .08)),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: color, size: 22),
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: .7),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: color, size: 19),
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             text,
-            style: TextStyle(color: color, fontSize: 14, height: 1.5),
+            style: TextStyle(
+              color: color,
+              fontSize: 13,
+              height: 1.6,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ],
@@ -145,11 +140,11 @@ class KinAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const colors = [
-      Color(0xffffc9ce),
-      Color(0xffcdddff),
-      Color(0xffffdac6),
-      Color(0xffe1d3ff),
-      Color(0xffd4eee1),
+      Color(0xffffdce2),
+      Color(0xffe2eaff),
+      Color(0xffffe9d8),
+      Color(0xffece3ff),
+      Color(0xffdcf1e6),
     ];
     return CircleAvatar(
       radius: radius,
@@ -170,17 +165,17 @@ class KinPill extends StatelessWidget {
   const KinPill(
     this.text, {
     super.key,
-    this.color = KinColors.red,
+    this.color = KinColors.action,
     this.background = KinColors.blush,
   });
   final String text;
   final Color color, background;
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     decoration: BoxDecoration(
       color: background,
-      borderRadius: BorderRadius.circular(30),
+      borderRadius: BorderRadius.circular(10),
     ),
     child: Text(
       text,

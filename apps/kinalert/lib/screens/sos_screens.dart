@@ -44,14 +44,14 @@ extension _SosScreens on _KinAlertPageState {
           gap(16),
           if (recipients.isNotEmpty)
             Wrap(
-              spacing: 18,
+              spacing: 12,
               runSpacing: 10,
               children: recipients
                   .asMap()
                   .entries
                   .map(
                     (e) => SizedBox(
-                      width: 65,
+                      width: 60,
                       child: Column(
                         children: [
                           KinAvatar(
@@ -137,17 +137,25 @@ extension _SosScreens on _KinAlertPageState {
                       shape: BoxShape.circle,
                       color: family == null
                           ? KinColors.line
-                          : const Color(0xffffd5d9),
+                          : const Color(0xffffe1e6),
                     ),
                     child: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: family == null ? KinColors.muted : KinColors.red,
+                        gradient: family == null
+                            ? null
+                            : const LinearGradient(
+                                colors: [Color(0xfff83346), KinColors.action],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                        border: Border.all(color: Colors.white, width: 3),
                         boxShadow: [
                           BoxShadow(
-                            color: KinColors.red.withValues(alpha: .16),
-                            blurRadius: 24,
-                            offset: const Offset(0, 8),
+                            color: KinColors.red.withValues(alpha: .20),
+                            blurRadius: 28,
+                            offset: const Offset(0, 10),
                           ),
                         ],
                       ),
@@ -159,7 +167,7 @@ extension _SosScreens on _KinAlertPageState {
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 53,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w800,
                               height: 1.1,
                             ),
                           ),
@@ -217,7 +225,7 @@ extension _SosScreens on _KinAlertPageState {
           ],
         ),
         TextButton.icon(
-          onPressed: () => navigate(3),
+          onPressed: () => navigate(4),
           icon: const Icon(Icons.settings_outlined, size: 19),
           label: const Text('ตรวจความพร้อมก่อนใช้งาน'),
         ),
@@ -557,7 +565,6 @@ extension _SosScreens on _KinAlertPageState {
           color: KinColors.amber,
           background: const Color(0xfffff4df),
         ),
-        agencyPhoneButtons(),
         aiSummaryCard(
           s['sentAi'] as Map?,
           witness: sos['reporterRole'] == 'witness',
@@ -606,14 +613,21 @@ extension _SosScreens on _KinAlertPageState {
   }
 
   Widget callsScreen() {
+    final agency = agencyForId(_callAgencyId);
     return Column(
+      key: agency != null ? const Key('recommended-call-page') : null,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         heading(
-          'โทรขอความช่วยเหลือ',
-          'เลือกหน่วยงาน แล้วตรวจและยืนยันการโทรบนอุปกรณ์',
+          agency != null ? 'ติดต่อ${agency['name']}' : 'โทรขอความช่วยเหลือ',
+          agency != null
+              ? 'หน่วยงานที่ AI แนะนำจากเหตุที่แจ้ง'
+              : 'เลือกหน่วยงาน แล้วตรวจและยืนยันการโทรบนอุปกรณ์',
         ),
-        agencyPhoneButtons(),
+        if (agency != null)
+          recommendedPhoneCard(agency)
+        else
+          agencyPhoneButtons(),
         aiSummaryCard(
           currentAi,
           witness:

@@ -9,6 +9,29 @@ export const categories=['vehicle_issue','lost','unsafe','injury_report','other'
 export const agencies=['medical','police','fire'];
 export async function digest(value:string):Promise<string>{return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('');}
 const clone=<T>(v:T):T=>structuredClone(v);
+export function validateProfile(raw:unknown):Doc {
+  const invalid=():never=>fail('invalid_profile');
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))invalid();
+  const input=raw as Doc;
+  const fields:Record<string,number>={fullName:120,nickname:60,phone:30,contactEmail:160,bloodGroup:12,medicalConditions:1200,drugAllergies:1200,otherAllergies:1200};
+  if(Object.keys(input).some(k=>!(k in fields)&&k!=='emergencyContacts'))invalid();
+  const value:Doc={};
+  for(const [key,max] of Object.entries(fields)){
+    const field=input[key]??'';if(typeof field!=='string'||field.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(field))invalid();value[key]=field.trim();
+  }
+  if(!['','unknown','A+','A-','B+','B-','AB+','AB-','O+','O-'].includes(value.bloodGroup))invalid();
+  const phone=(v:string)=>!v||(/^[+\d\s().-]{3,30}$/.test(v)&&/\d{3}/.test(v.replace(/\D/g,'')));
+  if(!phone(value.phone)||value.contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.contactEmail))invalid();
+  const contacts=input.emergencyContacts??[];if(!Array.isArray(contacts)||contacts.length>3)invalid();
+  value.emergencyContacts=contacts.map((contact:unknown)=>{
+    if(!contact||typeof contact!=='object'||Array.isArray(contact))invalid();const c=contact as Doc;
+    if(Object.keys(c).some(k=>!['name','phone','relationship'].includes(k)))invalid();
+    const name=c.name,number=c.phone,relationship=c.relationship??'';
+    if(typeof name!=='string'||!name.trim()||name.length>60||typeof number!=='string'||!number.trim()||!phone(number)||typeof relationship!=='string'||relationship.length>40||/[\r\n\u0000-\u001f]/.test(name+relationship))invalid();
+    return {name:name.trim(),phone:number.trim(),relationship:relationship.trim()};
+  });
+  return value;
+}
 export class MemoryDatabase implements Database {
   docs=new Map<string,Doc>();private lock:Promise<unknown>=Promise.resolve();
   async get(p:string){return clone(this.docs.get(p)??null);}
@@ -45,9 +68,22 @@ export class FamilyService {
   });}
   async bootstrap(uid:string){return this.db.transaction(async tx=>{
     const u=await tx.get('users/'+uid);const f=u?.familyId?await tx.get('families/'+u.familyId):null;
-    const members=[];if(f)for(const [memberUid,m] of Object.entries(f.members) as [string,Doc][]){const memberUser=memberUid===uid?u:await tx.get('users/'+memberUid);members.push({uid:memberUid,...m,deviceCount:Object.keys(memberUser?.devices??{}).length});}
+    const members:Doc[]=[];if(f)for(const [memberUid,m] of Object.entries(f.members) as [string,Doc][]){const memberUser=memberUid===uid?u:await tx.get('users/'+memberUid);members.push({uid:memberUid,...m,deviceCount:Object.keys(memberUser?.devices??{}).length});}
     const devices=Object.entries(u?.devices??{}).map(([installationId,d]:[string,any])=>({installationId,updatedAt:d.updatedAt}));
     return {uid,displayName:u?.displayName??'',family:f?{id:u!.familyId,name:f.name,ownerUid:f.ownerUid,members}:null,devices};
+  });}
+  async profile(uid:string){id(uid);const u=await this.db.get('users/'+uid);return {uid,displayName:u?.displayName??'',profile:u?.profile??{}};}
+  async saveProfile(uid:string,raw:unknown){id(uid);const profile={...validateProfile(raw),updatedAt:this.now()};return this.db.transaction(async tx=>{
+    const u=await tx.get('users/'+uid);tx.set('users/'+uid,{...u,profile});return {uid,displayName:u?.displayName??'',profile};
+  });}
+  async memberProfile(uid:string,fid:string,target:string){id(target);return this.db.transaction(async tx=>{
+    const f=await this.member(tx,uid,fid);if(!f.members[target])fail('forbidden',403);
+    const u=await tx.get('users/'+target);if(u?.familyId!==fid)fail('forbidden',403);
+    return {uid:target,displayName:f.members[target].displayName,relationship:f.members[target].relationship??'',profile:u?.profile??{}};
+  });}
+  async relationship(uid:string,fid:string,target:string,value:unknown){id(target);if(typeof value!=='string'||value.length>40||/[\r\n\u0000-\u001f]/.test(value))fail('invalid_relationship');const relationship=(value as string).trim();return this.db.transaction(async tx=>{
+    const f=await this.member(tx,uid,fid);if(f.ownerUid!==uid)fail('owner_required',403);if(!f.members[target])fail('forbidden',403);
+    f.members[target].relationship=relationship;tx.set('families/'+fid,f);return {updated:true};
   });}
   async invite(uid:string,fid:string){const token=crypto.randomUUID()+crypto.randomUUID();const hash=await digest(token);return this.db.transaction(async tx=>{
     const f=await this.member(tx,uid,fid);if(f.ownerUid!==uid)fail('owner_required',403);
