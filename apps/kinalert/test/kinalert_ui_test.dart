@@ -172,7 +172,7 @@ void main() {
     (t) async {
       final b = KinFixture();
       await t.pumpWidget(KinAlertApp(bridge: b));
-      expect(find.text('KindAlert', findRichText: true), findsOneWidget);
+      expect(find.text('KinAlert', findRichText: true), findsOneWidget);
       expect(find.text('เมื่อเกิดเหตุ\nให้ครอบครัวรับรู้'), findsOneWidget);
       expect(find.text('บ้านทดสอบ'), findsOneWidget);
       expect(find.text('ผู้รับ 1 คน'), findsOneWidget);

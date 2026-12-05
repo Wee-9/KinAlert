@@ -34,8 +34,8 @@ extension _SettingsScreens on _KinAlertPageState {
               Expanded(
                 child: Text(
                   registration
-                      ? 'สร้างบัญชี KindAlert'
-                      : 'เข้าสู่ระบบ KindAlert',
+                      ? 'สร้างบัญชี KinAlert'
+                      : 'เข้าสู่ระบบ KinAlert',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
@@ -187,7 +187,7 @@ extension _SettingsScreens on _KinAlertPageState {
           ),
           if (permission == 'denied')
             const KinNotice(
-              'เปิด Settings → Notifications → KindAlert → Allow Notifications แล้วกลับมาเปิดรับแจ้งเตือนอีกครั้ง บนเบราว์เซอร์คอมให้ตรวจสิทธิ์ของเว็บไซต์',
+              'เปิด Settings → Notifications → KinAlert → Allow Notifications แล้วกลับมาเปิดรับแจ้งเตือนอีกครั้ง บนเบราว์เซอร์คอมให้ตรวจสิทธิ์ของเว็บไซต์',
             ),
           if (s['registered'] == true && !pushEnabled)
             const Text(

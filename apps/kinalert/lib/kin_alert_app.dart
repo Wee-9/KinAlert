@@ -19,7 +19,7 @@ class KinAlertApp extends StatelessWidget {
   final AppBridge? bridge;
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'KindAlert',
+    title: 'KinAlert',
     debugShowCheckedModeBanner: false,
     theme: kinTheme(),
     home: KinAlertPage(bridge: bridge ?? createAppBridge()),
@@ -181,7 +181,7 @@ class _KinAlertPageState extends State<KinAlertPage> {
                 color: KinColors.red,
               ),
               content: const Text(
-                'KindAlert: มีการแจ้งเหตุหรืออัปเดตในครอบครัว',
+                'KinAlert: มีการแจ้งเหตุหรืออัปเดตในครอบครัว',
               ),
               actions: [
                 TextButton(

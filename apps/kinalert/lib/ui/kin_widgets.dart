@@ -36,7 +36,7 @@ class KinBrand extends StatelessWidget {
           fontWeight: FontWeight.w800,
           letterSpacing: -.8,
         ),
-        semanticsLabel: 'KindAlert',
+        semanticsLabel: 'KinAlert',
         textScaler: TextScaler.noScaling,
       ),
     ],
